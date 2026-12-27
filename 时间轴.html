@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>时间轴管理 · 后台 · 归乡 Heritage Homeward</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Inter:wght@400;600&display=swap');
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Serif SC', serif;
+      background-color: #0b0d0f;
+      color: #e5e3db;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: scroll;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+
+    html {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .serif {
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    .text-gold {
+      color: #b8963c;
+    }
+
+    /* 页面副标题：与 1.html 一致，与标题拉开层次 */
+    .page-subtitle {
+      font-size: 0.82rem;
+      color: #6b6560;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .bg-gold {
+      background-color: #b8963c;
+    }
+
+    .border-gold {
+      border-color: #b8963c;
+    }
+
+    .hover-gold:hover {
+      color: #b8963c;
+    }
+
+    /* 排序框：选中文字居中，下拉选项保持左对齐 */
+    #sort-select {
+      text-align-last: center;
+    }
+
+    #sort-select option {
+      text-align: left;
+    }
+
+    /* 统计卡片 */
+    .stat-card {
+      background: #111317;
+      border: 1px solid #1e2025;
+      border-radius: 12px;
+      padding: 0.9rem 0.75rem;
+      text-align: center;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .stat-card:hover {
+      border-color: #b8963c44;
+      box-shadow: 0 0 20px rgba(184, 150, 60, 0.08);
+    }
+
+    .stat-value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #b8963c;
+      line-height: 1;
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      color: #7a756b;
+      margin-top: 0.4rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* 筛选按钮 */
+    .filter-btn {
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      border-color: #b8963c;
+      color: #e5e3db;
+    }
+
+    .filter-btn.active-filter {
+      background-color: #b8963c;
+      color: #0b0d0f;
+      border-color: #b8963c;
+      font-weight: 600;
+    }
+
+    /* 搜索框 */
+    .search-input {
+      background: #1a1c20;
+      border: 1px solid #333;
+      color: #e5e3db;
+      transition: all 0.25s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #b8963c;
+      box-shadow: 0 0 0 3px rgba(184, 150, 60, 0.08);
+    }
+
+    .search-input::placeholder {
+      color: #666;
+    }
+
+    /* 时间轴 */
+    .timeline-wrap {
+      position: relative;
+    }
+
+    .timeline-line {
+      position: absolute;
+      left: 1.15rem;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #b8963c, #333);
+    }
+
+    .timeline-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      position: relative;
+      padding-left: 0.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #b8963c;
+      border: 2px solid #0b0d0f;
+      box-shadow: 0 0 8px rgba(184, 150, 60, 0.5);
+      flex-shrink: 0;
+      margin-top: 0.9rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .event-card {
+      flex: 1;
+      background: #111317;
+      border: 1px solid #1e2025;
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .event-card:hover {
+      border-color: #b8963c44;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .year-badge {
+      background: #1a1c20;
+      border: 1px solid #333;
+      color: #b8963c;
+      padding: 1px 9px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .cat-badge {
+      font-size: 0.68rem;
+      padding: 0.12rem 0.6rem;
+      border-radius: 20px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .cat-loss {
+      background: #3a1e1ecc;
+      color: #eb5757;
+      border-color: #5a2a2a;
+    }
+
+    .cat-return {
+      background: #1e3a2fcc;
+      color: #6fcf97;
+      border-color: #2a5a3e;
+    }
+
+    .cat-treaty {
+      background: #1a2a3acc;
+      color: #6fb1f2;
+      border-color: #2a4a6a;
+    }
+
+    .cat-discovery {
+      background: #2a1e3acc;
+      color: #b794f4;
+      border-color: #4a2a6a;
+    }
+
+    /* 操作按钮 */
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 28px;
+      padding: 0 0.65rem;
+      border-radius: 2rem;
+      border: 1px solid #2a2a2a;
+      color: #9a9484;
+      background: transparent;
+      transition: all 0.2s;
+      text-decoration: none;
+      font-size: 0.7rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .act-btn:hover {
+      border-color: #b8963c;
+      color: #d4af37;
+      background: rgba(184, 150, 60, 0.08);
+    }
+
+    .act-btn.danger:hover {
+      border-color: #eb5757;
+      color: #eb5757;
+      background: rgba(235, 87, 87, 0.08);
+    }
+
+    .act-btn.disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* 分页 */
+    .page-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      height: 32px;
+      padding: 0 0.5rem;
+      border-radius: 8px;
+      border: 1px solid #2a2a2a;
+      color: #9a9484;
+      font-size: 0.78rem;
+      background: transparent;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      border-color: #b8963c;
+      color: #d4af37;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .page-btn.active {
+      background: #b8963c;
+      border-color: #b8963c;
+      color: #0b0d0f;
+      font-weight: 600;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeUp 0.4s ease forwards;
+    }
+  </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+  <!-- ========== 顶部导航（后台统一，已移除流失地图） ========== -->
+  <header
+    class="border-b border-gray-800 px-4 md:px-6 py-3 flex justify-between items-center bg-[#0b0d0f] z-30 sticky top-0">
+    <div class="flex items-center space-x-3">
+      <a href="index.html" class="text-lg md:text-xl serif text-gold hover:opacity-80 transition">
+        <i class="fas fa-archway mr-2"></i>归乡 · 后台
+      </a>
+      <span class="hidden sm:inline text-xs text-gray-600 border border-gray-800 rounded-full px-2 py-0.5">时间轴管理</span>
+    </div>
+    <nav class="hidden md:flex items-center space-x-5 text-sm text-gray-400">
+      <a href="index.html" class="hover:text-white transition">档案库</a>
+      <a href="#" class="text-gold font-semibold border-b border-gold pb-1">时间轴</a>
+      <a href="数据库.html" class="hover:text-white transition">数据库</a>
+      <a href="关于.html" class="hover:text-white transition">关于</a>
+      <a href="index.html"
+        class="text-xs border border-gray-700 rounded-full px-3 py-1 hover:border-gold hover:text-gold transition">
+        <i class="fas fa-arrow-up-right-from-square mr-1 text-[10px]"></i>返回前台
+      </a>
+    </nav>
+    <button class="md:hidden text-gray-400 hover:text-white text-lg" id="mobile-menu-btn" aria-label="菜单">
+      <i class="fas fa-bars"></i>
+    </button>
+  </header>
+
+  <!-- 移动端菜单 -->
+  <div class="md:hidden bg-[#0b0d0f] border-b border-gray-800 px-6 py-3 space-y-2 hidden" id="mobile-menu">
+    <a href="index.html" class="block text-sm text-gray-400 hover:text-white transition py-1">档案库</a>
+    <a href="#" class="block text-sm text-gold font-semibold py-1">时间轴</a>
+    <a href="数据库.html" class="block text-sm text-gray-400 hover:text-white transition py-1">数据库</a>
+    <a href="关于.html" class="block text-sm text-gray-400 hover:text-white transition py-1">关于</a>
+    <a href="index.html" class="block text-sm text-gray-400 hover:text-white transition py-1">返回前台</a>
+  </div>
+
+  <!-- ========== 主内容 ========== -->
+  <main class="flex-1 px-4 md:px-8 py-6 max-w-7xl mx-auto w-full">
+
+    <!-- 面包屑 -->
+    <div class="flex items-center gap-2 text-xs text-gray-600 mb-4 flex-wrap">
+      <span>后台</span>
+      <i class="fas fa-chevron-right text-[9px]"></i>
+      <span class="text-gold">时间轴</span>
+    </div>
+
+    <!-- 页面标题 -->
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-2xl md:text-3xl serif font-bold mb-1">
+          <i class="fas fa-stream text-gold mr-3"></i>时间脉络
+        </h1>
+        <p class="page-subtitle">管理流失、归还、公约与发现事件。点击“查看”进入独立事件详情页；本页不展开详情内容。</p>
+      </div>
+      <a href="新建事件.html"
+        class="inline-flex items-center gap-1.5 bg-gold text-black text-xs font-semibold rounded-full px-4 py-2 hover:opacity-90 transition">
+        <i class="fas fa-plus"></i>新建事件
+      </a>
+    </div>
+
+    <!-- 统计汇总 -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">事件总数</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-loss" style="color:#eb5757;">0</div>
+        <div class="stat-label">流失事件</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-return" style="color:#6fcf97;">0</div>
+        <div class="stat-label">归还案例</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-treaty" style="color:#6fb1f2;">0</div>
+        <div class="stat-label">公约与法律</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-discovery" style="color:#b794f4;">0</div>
+        <div class="stat-label">发现与考古</div>
+      </div>
+    </div>
+
+    <!-- 工具栏 -->
+    <div class="flex flex-col lg:flex-row lg:items-center gap-3 mb-5">
+      <!-- 搜索 -->
+      <div class="relative flex-1 max-w-md">
+        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+        <input type="text" id="search-input" class="search-input w-full pl-9 pr-9 py-2.5 rounded-lg text-sm"
+          placeholder="搜索事件标题、描述、标签或年份...">
+        <button id="clear-search"
+          class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white hidden" aria-label="清除搜索">
+          <i class="fas fa-times-circle"></i>
+        </button>
+      </div>
+
+      <!-- 分类筛选 -->
+      <div class="flex flex-wrap gap-2" id="category-filters">
+        <button
+          class="filter-btn active-filter px-3 py-1.5 text-xs rounded-full border border-gray-700 text-gray-300 transition"
+          data-category="all">全部事件</button>
+        <button class="filter-btn px-3 py-1.5 text-xs rounded-full border border-gray-700 text-gray-300 transition"
+          data-category="loss">流失事件</button>
+        <button class="filter-btn px-3 py-1.5 text-xs rounded-full border border-gray-700 text-gray-300 transition"
+          data-category="return">归还案例</button>
+        <button class="filter-btn px-3 py-1.5 text-xs rounded-full border border-gray-700 text-gray-300 transition"
+          data-category="treaty">公约与法律</button>
+        <button class="filter-btn px-3 py-1.5 text-xs rounded-full border border-gray-700 text-gray-300 transition"
+          data-category="discovery">发现与考古</button>
+      </div>
+
+      <!-- 排序 -->
+      <div class="lg:ml-auto">
+        <select id="sort-select"
+          class="appearance-none text-center bg-[#1a1c20] border border-gray-700 text-gray-300 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-gold cursor-pointer">
+          <option value="year-asc">年份 早→近</option>
+          <option value="year-desc">年份 近→早</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- 结果计数 -->
+    <div class="flex items-center justify-between mb-3 text-xs text-gray-500 flex-wrap gap-2">
+      <span id="result-count">共 0 条事件</span>
+      <span id="filter-summary" class="text-gray-600"></span>
+    </div>
+
+    <!-- 时间轴列表 -->
+    <div class="timeline-wrap" id="timeline-wrap">
+      <div class="timeline-line"></div>
+      <div id="timeline-list"></div>
+    </div>
+
+    <!-- 空状态 -->
+    <div id="empty-state" class="hidden text-center py-16">
+      <i class="fas fa-history text-4xl text-gray-700 mb-3"></i>
+      <p class="text-gray-500 text-sm">没有找到匹配的事件记录</p>
+      <p class="text-gray-600 text-xs mt-1">尝试调整搜索关键词或分类筛选</p>
+      <a href="新建事件.html"
+        class="inline-flex items-center gap-1.5 mt-4 bg-gold text-black text-xs font-semibold rounded-full px-4 py-2 hover:opacity-90 transition">
+        <i class="fas fa-plus"></i>新建事件
+      </a>
+    </div>
+
+    <!-- 分页 -->
+    <div class="flex items-center justify-between mt-4 flex-wrap gap-3" id="pagination-wrap">
+      <span class="text-xs text-gray-600" id="page-info">第 1 页 / 共 1 页</span>
+      <div class="flex items-center gap-1.5" id="pagination"></div>
+    </div>
+
+  </main>
+
+  <!-- ========== 页脚（后台统一） ========== -->
+  <footer class="border-t border-gray-800 px-6 py-4 text-center text-xs text-gray-600 mt-auto">
+    <p>归乡 · Heritage Homeward — 后台管理系统（演示） · 数据与前台时间轴同步</p>
+  </footer>
+
+  <script>
+    // ---------- 事件数据集（与前台时间轴.html 同步） ----------
+    const events = [
+      { id: 1, year: 1799, category: 'discovery', title: '罗塞塔石碑发现', description: '拿破仑远征军在埃及拉希德发现罗塞塔石碑，刻有三种文字对照的铭文，成为破译古埃及象形文字的关键。', icon: 'fa-scroll', tags: ['埃及', '考古'], eventLink: '?event=5_1' },
+      { id: 2, year: 1801, category: 'loss', title: '罗塞塔石碑被英国夺走', description: '英军击败法军后，根据亚历山大条约将罗塞塔石碑及其他埃及文物运至英国，后入藏大英博物馆。', icon: 'fa-ship', tags: ['埃及', '掠夺'], eventLink: '?event=5_2' },
+      { id: 3, year: 1801, category: 'loss', title: '埃尔金伯爵开始移除帕特农雕塑', description: '英国驻奥斯曼帝国大使埃尔金伯爵获得苏丹许可（争议），开始从雅典帕特农神庙拆卸大量大理石雕塑，后运往英国。', icon: 'fa-gavel', tags: ['希腊', '掠夺'], eventLink: '' },
+      { id: 4, year: 1860, category: 'loss', title: '圆明园焚掠', description: '第二次鸦片战争中，英法联军攻入北京，洗劫并焚烧圆明园，大量珍宝流失海外，十二生肖兽首自此离散。', icon: 'fa-fire', tags: ['中国', '掠夺'], eventLink: '?event=1_1' },
+      { id: 5, year: 1897, category: 'loss', title: '贝宁远征与掠夺', description: '英国远征军洗劫西非贝宁王国，抢走数千件青铜器和象牙制品，贝宁青铜器流散欧美各国博物馆。', icon: 'fa-ship', tags: ['尼日利亚', '掠夺'], eventLink: '' },
+      { id: 6, year: 1900, category: 'loss', title: '八国联军侵华与清宫劫掠', description: '八国联军占领北京，紫禁城、颐和园、圆明园再次遭劫，《女史箴图》等国宝从此流失。', icon: 'fa-fort-awesome', tags: ['中国', '掠夺'], eventLink: '?event=7_3' },
+      { id: 7, year: 1907, category: 'loss', title: '斯坦因骗取敦煌藏经洞文物', description: '英国探险家斯坦因以低价从王道士手中购得大量敦煌经卷和绘画，运往英国，分藏于大英图书馆和大英博物馆。', icon: 'fa-book', tags: ['中国', '掠夺'], eventLink: '?event=9_2' },
+      { id: 8, year: 1908, category: 'loss', title: '伯希和掠取敦煌精品', description: '法国汉学家伯希和接踵而来，凭借深厚汉学造诣挑选敦煌藏经洞中最精华部分运至巴黎。', icon: 'fa-scroll', tags: ['中国', '掠夺'], eventLink: '?event=9_3' },
+      { id: 9, year: 1912, category: 'loss', title: '娜芙蒂蒂半身像运往德国', description: '德国考古队在埃及阿玛纳发掘出娜芙蒂蒂王后半身像，通过分割出土文物协议将其运至柏林，埃及此后多次要求归还。', icon: 'fa-female', tags: ['埃及', '考古', '争议'], eventLink: '' },
+      { id: 10, year: 1930, category: 'loss', title: '龙门石窟盗凿', description: '上世纪30年代，龙门石窟《帝后礼佛图》等浮雕被凿成小块偷运出境，后入藏美国大都会博物馆等机构。', icon: 'fa-mountain', tags: ['中国', '走私'], eventLink: '' },
+      { id: 11, year: 1970, category: 'treaty', title: 'UNESCO《关于禁止和防止非法进出口文化财产和非法转让其所有权的方法的公约》', description: '联合国教科文组织通过该公约，为各国追索非法流失文物提供了国际法框架，至今已有140多个国家批准。', icon: 'fa-handshake', tags: ['国际公约'], eventLink: '?event=11_0' },
+      { id: 12, year: 1995, category: 'treaty', title: 'UNIDROIT《关于被盗或非法出口文物的公约》', description: '国际统一私法协会通过该公约，进一步细化了对被盗文物和非法出口文物的追索规则。', icon: 'fa-handshake', tags: ['国际公约'], eventLink: '?event=12_0' },
+      { id: 13, year: 2007, category: 'return', title: '圆明园马首回归', description: '澳门商人何鸿燊以6910万港币购得马首并捐赠国家，成为通过民间力量追索流失文物的标志性事件。', icon: 'fa-horse-head', tags: ['中国', '归还'], eventLink: '?event=2_2' },
+      { id: 14, year: 2019, category: 'return', title: '圆明园铜鸡首回归', description: '流失海外百余年的圆明园十二生肖铜鸡首由民间人士购回并捐赠，入藏保利艺术博物馆。', icon: 'fa-dragon', tags: ['中国', '归还'], eventLink: '?event=1_3' },
+      { id: 15, year: 2020, category: 'return', title: '荷兰归还印尼克里塔水牛雕像', description: '荷兰私人藏家将一件殖民时期掠走的印尼克里塔水牛雕像归还给印度尼西亚政府。', icon: 'fa-archway', tags: ['印尼', '归还'], eventLink: '' },
+      { id: 16, year: 2021, category: 'return', title: '德国同意归还贝宁青铜器', description: '德国政府宣布将博物馆收藏的部分贝宁青铜器归还尼日利亚，标志着欧洲对殖民掠夺文物的态度转变。', icon: 'fa-landmark', tags: ['尼日利亚', '归还'], eventLink: '' },
+      { id: 17, year: 2023, category: 'return', title: '德国归还纳米比亚文物', description: '德国将23件殖民时期掠走的文物归还纳米比亚，包括赫雷罗族和纳马族的文物、遗骸等。', icon: 'fa-globe-africa', tags: ['纳米比亚', '归还'], eventLink: '' },
+      { id: 18, year: 2024, category: 'return', title: '多国博物馆持续归还殖民文物', description: '欧美多家博物馆启动大规模归还程序，向非洲和亚洲原属国归还殖民时期掠夺的文物，形成不可逆转的国际潮流。', icon: 'fa-people-carry', tags: ['国际', '归还'], eventLink: '' }
+    ];
+
+    const categoryMeta = {
+      loss: { label: '流失事件', cls: 'cat-loss' },
+      return: { label: '归还案例', cls: 'cat-return' },
+      treaty: { label: '公约与法律', cls: 'cat-treaty' },
+      discovery: { label: '发现与考古', cls: 'cat-discovery' }
+    };
+
+    const PAGE_SIZE = 8;
+    let currentCategory = 'all';
+    let searchTerm = '';
+    let sortBy = 'year-asc';
+    let currentPage = 1;
+
+    // ---------- 工具 ----------
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getFiltered() {
+      let list = events.filter(e => {
+        if (currentCategory !== 'all' && e.category !== currentCategory) return false;
+        if (!searchTerm.trim()) return true;
+        const t = searchTerm.trim().toLowerCase();
+        return (
+          e.title.toLowerCase().includes(t) ||
+          e.description.toLowerCase().includes(t) ||
+          String(e.year).includes(t) ||
+          e.tags.some(tag => tag.toLowerCase().includes(t))
+        );
+      });
+
+      if (sortBy === 'year-desc') {
+        list.sort((a, b) => b.year - a.year);
+      } else {
+        list.sort((a, b) => a.year - b.year);
+      }
+      return list;
+    }
+
+    // ---------- 统计 ----------
+    function renderStats() {
+      document.getElementById('stat-total').textContent = events.length;
+      document.getElementById('stat-loss').textContent = events.filter(e => e.category === 'loss').length;
+      document.getElementById('stat-return').textContent = events.filter(e => e.category === 'return').length;
+      document.getElementById('stat-treaty').textContent = events.filter(e => e.category === 'treaty').length;
+      document.getElementById('stat-discovery').textContent = events.filter(e => e.category === 'discovery').length;
+    }
+
+    // ---------- 列表 ----------
+    function renderList() {
+      const filtered = getFiltered();
+      const total = filtered.length;
+      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * PAGE_SIZE;
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
+
+      const listWrap = document.getElementById('timeline-list');
+      const empty = document.getElementById('empty-state');
+      const timelineWrap = document.getElementById('timeline-wrap');
+      const paginationWrap = document.getElementById('pagination-wrap');
+
+      document.getElementById('result-count').textContent = `共 ${total} 条事件` +
+        (total !== events.length ? `（全部 ${events.length} 条）` : '');
+
+      const summaryParts = [];
+      if (searchTerm.trim()) summaryParts.push(`搜索“${searchTerm.trim()}”`);
+      if (currentCategory !== 'all') summaryParts.push(`分类：${categoryMeta[currentCategory].label}`);
+      document.getElementById('filter-summary').textContent = summaryParts.length ? '筛选：' + summaryParts.join(' · ') : '';
+
+      if (total === 0) {
+        timelineWrap.style.display = 'none';
+        empty.classList.remove('hidden');
+        paginationWrap.style.display = 'none';
+        return;
+      }
+      timelineWrap.style.display = '';
+      empty.classList.add('hidden');
+      paginationWrap.style.display = '';
+
+      listWrap.innerHTML = pageItems.map(e => {
+        const cm = categoryMeta[e.category] || categoryMeta.loss;
+        const hasLink = e.eventLink && e.eventLink.length > 0;
+        const detailHref = hasLink ? `事件详情.html${e.eventLink}` : '';
+        const viewBtn = hasLink
+          ? `<a href="${detailHref}" class="act-btn"><i class="fas fa-eye mr-1"></i>查看</a>`
+          : `<span class="act-btn disabled"><i class="fas fa-eye mr-1"></i>暂无详情</span>`;
+
+        return `
+          <div class="timeline-item animate-fade-in">
+            <div class="timeline-dot"></div>
+            <div class="event-card">
+              <div class="flex flex-wrap items-start justify-between gap-2 mb-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="year-badge">${e.year}年</span>
+                  <span class="cat-badge ${cm.cls}">${cm.label}</span>
+                  <i class="fas ${e.icon} text-gold text-sm ml-0.5"></i>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${viewBtn}
+                  <button type="button" class="act-btn" data-edit-id="${e.id}" data-edit-title="${escapeHtml(e.title)}">
+                    <i class="fas fa-pen mr-1"></i>编辑
+                  </button>
+                  <button type="button" class="act-btn danger" data-delete-id="${e.id}" data-delete-title="${escapeHtml(e.title)}">
+                    <i class="fas fa-trash mr-1"></i>删除
+                  </button>
+                </div>
+              </div>
+
+              <h3 class="text-sm font-bold serif text-[#f7e7c8] mb-1 leading-snug">${escapeHtml(e.title)}</h3>
+              <p class="text-xs text-gray-400 leading-relaxed">${escapeHtml(e.description)}</p>
+
+              <div class="flex flex-wrap items-center gap-1.5 mt-2">
+                ${e.tags.map(tag => `<span class="text-[11px] text-gray-500 bg-gray-800/50 px-2 py-0.5 rounded-full">#${escapeHtml(tag)}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderPagination(totalPages);
+      document.getElementById('page-info').textContent = `第 ${currentPage} 页 / 共 ${totalPages} 页`;
+    }
+
+    // ---------- 分页 ----------
+    function renderPagination(totalPages) {
+      const wrap = document.getElementById('pagination');
+      wrap.innerHTML = '';
+
+      const prev = document.createElement('button');
+      prev.className = 'page-btn';
+      prev.innerHTML = '<i class="fas fa-chevron-left text-[10px]"></i>';
+      prev.disabled = currentPage <= 1;
+      prev.addEventListener('click', () => { currentPage--; renderList(); });
+      wrap.appendChild(prev);
+
+      const pages = [];
+      if (totalPages <= 7) {
+        for (let i = 1; i <= totalPages; i++) pages.push(i);
+      } else {
+        pages.push(1);
+        if (currentPage > 3) pages.push('...');
+        for (let i = Math.max(2, currentPage - 1); i <= Math.min(totalPages - 1, currentPage + 1); i++) pages.push(i);
+        if (currentPage < totalPages - 2) pages.push('...');
+        pages.push(totalPages);
+      }
+
+      pages.forEach(p => {
+        if (p === '...') {
+          const span = document.createElement('span');
+          span.className = 'text-gray-600 text-xs px-1';
+          span.textContent = '…';
+          wrap.appendChild(span);
+          return;
+        }
+        const btn = document.createElement('button');
+        btn.className = 'page-btn' + (p === currentPage ? ' active' : '');
+        btn.textContent = p;
+        btn.addEventListener('click', () => { currentPage = p; renderList(); });
+        wrap.appendChild(btn);
+      });
+
+      const next = document.createElement('button');
+      next.className = 'page-btn';
+      next.innerHTML = '<i class="fas fa-chevron-right text-[10px]"></i>';
+      next.disabled = currentPage >= totalPages;
+      next.addEventListener('click', () => { currentPage++; renderList(); });
+      wrap.appendChild(next);
+    }
+
+    // ---------- 事件 ----------
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search');
+
+    searchInput.addEventListener('input', function (e) {
+      searchTerm = e.target.value;
+      currentPage = 1;
+      clearSearchBtn.classList.toggle('hidden', searchTerm === '');
+      renderList();
+    });
+
+    clearSearchBtn.addEventListener('click', function () {
+      searchInput.value = '';
+      searchTerm = '';
+      currentPage = 1;
+      clearSearchBtn.classList.add('hidden');
+      renderList();
+      searchInput.focus();
+    });
+
+    document.querySelectorAll('#category-filters .filter-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('#category-filters .filter-btn').forEach(b => b.classList.remove('active-filter'));
+        this.classList.add('active-filter');
+        currentCategory = this.dataset.category;
+        currentPage = 1;
+        renderList();
+      });
+    });
+
+    document.getElementById('sort-select').addEventListener('change', function () {
+      sortBy = this.value;
+      currentPage = 1;
+      renderList();
+    });
+
+    // 移动端菜单
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    }
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      renderStats();
+      renderList();
+    });
+  </script>
+</body>
+
+</html>

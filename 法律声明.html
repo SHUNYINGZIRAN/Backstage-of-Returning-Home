@@ -1,0 +1,1660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>法律声明编辑 · 后台 · 归乡 Heritage Homeward</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Inter:wght@400;600&display=swap');
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Serif SC', serif;
+      background-color: #0b0d0f;
+      color: #e5e3db;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+
+    html {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .serif {
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    .text-gold {
+      color: #b8963c;
+    }
+
+    .bg-gold {
+      background-color: #b8963c;
+    }
+
+    .border-gold {
+      border-color: #b8963c;
+    }
+
+    .hover-gold:hover {
+      color: #b8963c;
+    }
+
+    /* 页面标题 */
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .page-head h1 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem;
+      color: #e5e3db;
+    }
+
+    .page-head .sub {
+      font-size: 0.8rem;
+      color: #6b6560;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* 工具栏 */
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.95rem;
+      background: #111317;
+      border: 1px solid #1e2025;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .edit-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: #6b6560;
+      line-height: 1.5;
+    }
+
+    .edit-status.dirty {
+      color: #d4af37;
+      font-weight: 600;
+    }
+
+    .edit-status.dirty::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d4af37;
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.8);
+      animation: pulse 1.5s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    /* 表单卡片 */
+    .form-card {
+      background: #111317;
+      border: 1px solid #1e2025;
+      border-radius: 14px;
+      padding: 1.5rem 1.7rem;
+      margin-bottom: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: linear-gradient(180deg, #b8963c 0%, rgba(184, 150, 60, 0.12) 100%);
+    }
+
+    .form-card:hover {
+      border-color: #2a2d33;
+      box-shadow: 0 0 24px rgba(184, 150, 60, 0.08);
+    }
+
+    .form-card-title {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: #f7e7c8;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .form-card-title .num {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #b8963c;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .form-card-title i {
+      color: #b8963c;
+      font-size: 0.95rem;
+    }
+
+    /* 表单元素 */
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      color: #9a9484;
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.4px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      background: #1a1c20;
+      border: 1px solid #333;
+      color: #e5e3db;
+      border-radius: 8px;
+      padding: 0.52rem 0.7rem;
+      font-size: 0.83rem;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: #b8963c;
+      box-shadow: 0 0 0 3px rgba(184, 150, 60, 0.08);
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: #5a5750;
+    }
+
+    .form-textarea {
+      resize: none;
+      overflow: hidden;
+      box-sizing: border-box;
+      min-height: 70px;
+      line-height: 1.7;
+    }
+
+    /* 隐藏默认滚动条（仍可滚动） */
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239a9484' d='M6 8L2 4h8z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      padding-right: 1.8rem;
+    }
+
+    .form-hint {
+      font-size: 0.72rem;
+      color: #6b6560;
+      margin-top: 0.4rem;
+      line-height: 1.55;
+    }
+
+    /* 子区块 */
+    .sub-block {
+      padding: 0.95rem;
+      border: 1px solid #1e2025;
+      border-radius: 10px;
+      background: #0f1114;
+      margin-bottom: 0.85rem;
+    }
+
+    .sub-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .sub-head h3 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #e5e3db;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0;
+      letter-spacing: 0.4px;
+    }
+
+    .sub-head h3 i {
+      color: #b8963c;
+      font-size: 0.8rem;
+    }
+
+    /* 列表行 */
+    .list-row {
+      background: #16191e;
+      border: 1px solid #1e2025;
+      border-radius: 10px;
+      padding: 0.7rem;
+      margin-bottom: 0.55rem;
+      display: flex;
+      gap: 0.55rem;
+      align-items: center;
+      transition: border-color 0.2s;
+    }
+
+    .list-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .list-row:hover {
+      border-color: #2a2d33;
+    }
+
+    .row-fields {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .row-field {
+      flex: 1 1 130px;
+      min-width: 0;
+    }
+
+    .mini-label {
+      display: block;
+      font-size: 0.66rem;
+      color: #9a9484;
+      margin-bottom: 0.22rem;
+      letter-spacing: 0.3px;
+    }
+
+    .list-row .form-input,
+    .list-row .form-select {
+      padding: 0.38rem 0.5rem;
+      font-size: 0.76rem;
+    }
+
+    .list-row .form-textarea {
+      padding: 0.42rem 0.55rem;
+      font-size: 0.76rem;
+      min-height: 54px;
+    }
+
+    /* 图标输入 */
+    .icon-input {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .icon-preview {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border: 1px solid #333;
+      border-radius: 8px;
+      background: #1a1c20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b8963c;
+      font-size: 0.85rem;
+    }
+
+    /* 小按钮 */
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      height: 34px;
+      padding: 0 0.6rem;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: transparent;
+      color: #9a9484;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+
+    .btn-mini:hover {
+      border-color: #b8963c;
+      color: #d4af37;
+    }
+
+    .btn-mini.danger:hover {
+      border-color: #eb5757;
+      color: #eb5757;
+      background: rgba(235, 87, 87, 0.08);
+    }
+
+    /* 补偿上方 label 高度，使按钮居中于输入框而非整块字段（四个列表统一） */
+    .list-row .btn-mini {
+      margin-top: 1rem;
+    }
+
+    /* 添加按钮 */
+    .add-node-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.76rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 2rem;
+      border: 1px dashed #3a3832;
+      color: #9a9484;
+      background: transparent;
+      transition: all 0.2s;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .add-node-btn:hover {
+      border-color: #b8963c;
+      color: #d4af37;
+      background: rgba(184, 150, 60, 0.06);
+    }
+
+    .empty-list {
+      text-align: center;
+      padding: 1.1rem;
+      color: #6b6560;
+      font-size: 0.78rem;
+      border: 1px dashed #2a2a2a;
+      border-radius: 10px;
+    }
+
+    /* 条款折叠块 */
+    details.clause-block {
+      background: #0f1114;
+      border: 1px solid #1e2025;
+      border-radius: 10px;
+      margin-bottom: 0.75rem;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    details.clause-block[open] {
+      border-color: #2a2d33;
+    }
+
+    details.clause-block>summary {
+      cursor: pointer;
+      padding: 0.75rem 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      list-style: none;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #e5e3db;
+      user-select: none;
+    }
+
+    details.clause-block>summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.clause-block>summary::before {
+      content: '';
+      width: 0;
+      height: 0;
+      border-left: 5px solid #9a9484;
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+      transition: transform 0.2s;
+      flex-shrink: 0;
+    }
+
+    details.clause-block[open]>summary::before {
+      transform: rotate(90deg);
+      border-left-color: #d4af37;
+    }
+
+    details.clause-block>summary .clause-num {
+      color: #b8963c;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+    }
+
+    details.clause-block>summary .clause-title-preview {
+      color: #f7e7c8;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .clause-body {
+      padding: 0 0.95rem 0.95rem;
+      border-top: 1px solid #1e2025;
+    }
+
+    /* 标签样式选择 */
+    .tag-preview {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.7rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 2rem;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tag-preview.green {
+      background: rgba(74, 222, 128, 0.1);
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.28);
+    }
+
+    .tag-preview.amber {
+      background: rgba(251, 191, 36, 0.1);
+      color: #fbbf24;
+      border-color: rgba(251, 191, 36, 0.28);
+    }
+
+    .tag-preview.blue {
+      background: rgba(96, 165, 250, 0.1);
+      color: #60a5fa;
+      border-color: rgba(96, 165, 250, 0.28);
+    }
+
+    /* 右下角保存 */
+    .fab {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #b8963c;
+      color: #0b0d0f;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.8rem 1.4rem;
+      border-radius: 2rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s;
+      white-space: nowrap;
+    }
+
+    .fab:hover {
+      background: #d4af37;
+      transform: translateY(-1px);
+    }
+
+    .fab:active {
+      transform: translateY(0);
+    }
+
+
+    footer {
+      flex-shrink: 0;
+      border-top: 1px solid #1e2025;
+      padding: 0.9rem 1.5rem;
+      text-align: center;
+      font-size: 0.72rem;
+      color: #6b6560;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      main {
+        padding: 0.9rem 0.6rem 3rem;
+      }
+
+      .page-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .page-head h1 {
+        font-size: 1.35rem;
+      }
+
+      .form-card {
+        padding: 1.15rem 1rem;
+      }
+
+      .list-row {
+        flex-wrap: wrap;
+      }
+
+      .list-row .btn-mini {
+        width: 100%;
+        margin-top: 0;
+      }
+
+      .fab {
+        bottom: 1rem;
+        right: 1rem;
+        padding: 0.7rem 1.1rem;
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ========== 顶部导航（后台统一：文物库 → 时间轴 → 数据库 → 关于） ========== -->
+  <header
+    class="border-b border-gray-800 px-4 md:px-6 py-3 flex justify-between items-center bg-[#0b0d0f] z-30 sticky top-0 flex-shrink-0">
+    <div class="flex items-center space-x-3">
+      <a href="index.html" class="text-lg md:text-xl serif text-gold hover:opacity-80 transition">
+        <i class="fas fa-archway mr-2"></i>归乡 · 后台
+      </a>
+      <span class="hidden sm:inline text-xs text-gray-600 border border-gray-800 rounded-full px-2 py-0.5">法律声明编辑</span>
+    </div>
+    <nav class="hidden md:flex items-center space-x-5 text-sm text-gray-400">
+      <a href="index.html" class="hover:text-white transition">档案库</a>
+      <a href="时间轴.html" class="hover:text-white transition">时间轴</a>
+      <a href="数据库.html" class="hover:text-white transition">数据库</a>
+      <a href="#" class="text-gold font-semibold border-b border-gold pb-1">关于</a>
+      <a href="index.html"
+        class="text-xs border border-gray-700 rounded-full px-3 py-1 hover:border-gold hover:text-gold transition">
+        <i class="fas fa-arrow-up-right-from-square mr-1 text-[10px]"></i>返回前台
+      </a>
+    </nav>
+    <button class="md:hidden text-gray-400 hover:text-white text-lg" id="mobile-menu-btn" aria-label="菜单">
+      <i class="fas fa-bars"></i>
+    </button>
+  </header>
+
+  <div class="md:hidden bg-[#0b0d0f] border-b border-gray-800 px-6 py-3 space-y-2 hidden flex-shrink-0"
+    id="mobile-menu">
+    <a href="index.html" class="block text-sm text-gray-400 hover:text-white transition py-1">档案库</a>
+    <a href="时间轴.html" class="block text-sm text-gray-400 hover:text-white transition py-1">时间轴</a>
+    <a href="数据库.html" class="block text-sm text-gray-400 hover:text-white transition py-1">数据库</a>
+    <a href="#" class="block text-sm text-gold font-semibold py-1">关于</a>
+    <a href="index.html" class="block text-sm text-gray-400 hover:text-white transition py-1">返回前台</a>
+  </div>
+
+  <!-- ========== 主内容 ========== -->
+  <main id="editor-root" class="flex-1 px-4 md:px-8 py-6 max-w-4xl mx-auto w-full pb-24">
+
+    <!-- 面包屑 -->
+    <div class="flex items-center gap-2 text-xs text-gray-600 mb-4 flex-wrap">
+      <span>后台</span>
+      <i class="fas fa-chevron-right text-[9px]"></i>
+      <a href="关于.html" class="hover:text-gray-400 transition">关于</a>
+      <i class="fas fa-chevron-right text-[9px]"></i>
+      <span class="text-gold">法律声明</span>
+    </div>
+
+    <div class="page-head">
+      <div>
+        <h1>法律声明</h1>
+        <p class="sub">
+          按模块编辑法律声明页面：页面头部、顶部提示、条款目录、12 条条款与页脚。
+        </p>
+      </div>
+    </div>
+
+    <div class="editor-toolbar">
+      <div class="edit-status" id="edit-status">
+        <i class="fas fa-check-circle"></i>所有更改已保存到本地浏览器
+      </div>
+    </div>
+
+    <div id="form-panel"></div>
+
+  </main>
+
+  <!-- 右下角悬浮保存 -->
+  <button type="button" class="fab" id="save-fab">
+    <i class="fas fa-save"></i>保存文档
+  </button>
+
+
+  <footer>
+    <p>归乡 · Heritage Homeward — 后台管理系统（演示） · 保存到本地浏览器，不会写入服务器</p>
+  </footer>
+
+  <script>
+    // ========================================================
+    // 默认数据（与 法律声明.html 同步）
+    // ========================================================
+    const DEFAULT_DATA = {
+      hero: {
+        icon: 'fas fa-gavel',
+        prefix: '法律',
+        accent: '声明',
+        tagline: '本站为社区驱动的非营利知识库。使用本站前，请阅读以下条款，了解我们的性质、许可与责任边界。',
+        badges: [
+          { icon: 'fas fa-calendar-alt', text: '最后更新：2026-05-06' },
+          { icon: 'fas fa-code-branch', text: '版本 v1.2' },
+          { icon: 'fab fa-creative-commons', text: 'CC BY-SA 4.0' }
+        ]
+      },
+      notice: {
+        paragraphs: [
+          '<strong>请先阅读：</strong>本页面是您与“归乡 · Heritage Homeward”项目（以下简称“本项目”或“我们”）之间关于使用本网站（含所有子页面、地图与开放数据）的约定。',
+          '本网站内容<strong>仅供教育、研究与公众知情目的</strong>，不构成任何法律主张、政治声明、外交立场或专业法律意见。我们尊重所有文化与国家的历史叙述，也尊重文博机构依法持有的藏品权利。',
+          '当您访问、浏览、下载或以任何方式使用本网站内容时，即视为您已阅读、理解并同意本声明全部条款。如您不同意，请停止使用本网站。'
+        ]
+      },
+      toc: {
+        title: '条款目录',
+        items: [
+          { num: '01', text: '总则与适用范围', href: '#s1' },
+          { num: '02', text: '网站性质与立场', href: '#s2' },
+          { num: '03', text: '内容目的与免责', href: '#s3' },
+          { num: '04', text: '知识产权与许可', href: '#s4' },
+          { num: '05', text: '数据来源与引用', href: '#s5' },
+          { num: '06', text: '影像与第三方内容', href: '#s6' },
+          { num: '07', text: '隐私与第三方服务', href: '#s7' },
+          { num: '08', text: '用户贡献与社区准则', href: '#s8' },
+          { num: '09', text: '责任限制', href: '#s9' },
+          { num: '10', text: '更正、下架与申诉', href: '#s10' },
+          { num: '11', text: '法律适用与争议解决', href: '#s11' },
+          { num: '12', text: '声明更新与联系方式', href: '#s12' }
+        ]
+      },
+      clauses: [
+        {
+          id: 's1', num: '01', title: '总则与适用范围',
+          paragraphs: [
+            '本声明适用于本项目运营的所有页面与服务，包括但不限于首页、流失地图、文物库、时间轴、博客以及以 JSON / CSV / API 形式提供的开放数据。',
+            '本声明中的“内容”包括文本、数据条目、地图标记与流向示意、时间轴、图表、页面设计、代码以及由社区成员贡献并收录的文献摘录。',
+            '若本网站某一具体页面或数据集另有专门说明（例如影像授权说明、数据版本说明），该说明与本声明共同适用；如有冲突，以该专门说明为准。'
+          ],
+          listItems: [], tags: [], afterParagraphs: [], contacts: [], footnote: ''
+        },
+        {
+          id: 's2', num: '02', title: '网站性质与立场',
+          paragraphs: ['本项目是<strong>社区驱动的非营利知识库</strong>，由分布于不同地区的志愿者、学者与历史爱好者共同维护。'],
+          listItems: [
+            { k: '不代表任何主体：', text: '本网站不代表任何政府、文博机构、国际组织、基金会或商业实体的立场，亦未受其委托或授权发布信息。' },
+            { k: '非法律主张：', text: '本站关于文物“流失”“掠夺”“争议中”等描述，属于基于公开史料的描述性归纳，不构成对所有权的法律认定，也不替代任何司法或仲裁程序。' },
+            { k: '非专业意见：', text: '本站内容不构成法律意见、文物鉴定意见、估价意见或投资建议。涉及法律与归还事务，请咨询具备资质的专业人士。' },
+            { k: '尊重多元记忆：', text: '我们呈现多方视角，不裁定历史，也不以单一立场否定他者的历史叙述。' }
+          ],
+          tags: [], afterParagraphs: [], contacts: [], footnote: ''
+        },
+        {
+          id: 's3', num: '03', title: '内容目的与免责',
+          paragraphs: ['本网站的核心目的是<strong>以开放数据铭记文明伤痕，用事实连接过去与未来</strong>。在此目的下，请注意以下限制：'],
+          listItems: [
+            { k: '可能不完整：', text: '流失文物的记录本身受限于史料、档案开放程度与语言可得性，条目可能存在缺漏。本站标注“已收录”不代表穷尽统计。' },
+            { k: '可能已过时：', text: '文物状态（如归还谈判、展出机构变更）会随时间变化。请以条目所标注的更新日期及其引用来源为准。' },
+            { k: '可能存在错误：', text: '社区协作无法完全避免笔误与判断偏差。我们设有审阅与更正机制（见第 10 条），欢迎任何人指出问题。' },
+            { k: '状态标签为描述性归类：', text: '“已归国”“争议中”“未申索”等标签仅反映社区依据公开资料的阶段判断，不代表任何机构立场或最终结论。' },
+            { k: '地图为示意：', text: '地图上的标记与流向线仅为代表性示意，用于公众理解文物流动的宏观脉络，不是精确的运输路径还原。' }
+          ],
+          tags: [
+            { color: 'green', icon: 'fas fa-check', text: '已归国' },
+            { color: 'amber', icon: 'fas fa-scale-balanced', text: '争议中' },
+            { color: 'blue', icon: 'fas fa-hourglass-half', text: '未申索' }
+          ],
+          afterParagraphs: [], contacts: [], footnote: ''
+        },
+        {
+          id: 's4', num: '04', title: '知识产权与许可',
+          paragraphs: ['本项目希望知识尽可能自由地流动，但也尊重他人的劳动与权利。'],
+          listItems: [
+            { k: '原创文本与数据：', text: '由本项目整理的条目文本、结构化数据、时间轴与图表，以 <strong>CC BY-SA 4.0</strong>（署名—相同方式共享）许可发布。' },
+            { k: '代码：', text: '本站页面代码与数据处理脚本以开源许可发布，详见代码仓库中的 LICENSE 文件。' },
+            { k: '署名要求：', text: '转载或改编时，请注明“归乡 · Heritage Homeward”及原文链接，并说明是否作出修改；衍生作品须以相同许可发布。' },
+            { k: '名称与标识：', text: '“归乡 · Heritage Homeward”名称及拱门图标仅用于标识本项目。任何人不得以暗示本项目背书、认证或参与的方式使用。' },
+            { k: '第三方内容：', text: '引用的论文、档案、新闻报道及机构目录，其著作权归原作者或机构所有，本站仅作引用与链接，不主张任何权利。' }
+          ],
+          tags: [], afterParagraphs: [], contacts: [], footnote: ''
+        },
+        {
+          id: 's5', num: '05', title: '数据来源与引用',
+          paragraphs: ['所有数据条目均应标注可追溯的原始来源。我们的来源类型包括：'],
+          listItems: [
+            { k: '机构公开目录：', text: '如大英博物馆、卢浮宫等机构对外公开的数字馆藏目录。' },
+            { k: '国际组织数据库：', text: '如 UNESCO 文化遗产相关数据库与公约文本。' },
+            { k: '学术文献：', text: '期刊论文、专著、学位论文等可检索的学术成果。' },
+            { k: '档案与新闻：', text: '国家档案记录、历史文献扫描件、机构新闻发布。' },
+            { k: '社区贡献：', text: '由志愿者提交并经社区审阅的文献来源。' }
+          ],
+          tags: [],
+          afterParagraphs: ['对于引用内容，我们尽量保留原意并注明出处；若因篇幅限制仅作摘录，会标注为“摘录”并提供原文链接。若您认为某处引用存在失实、断章取义或未妥善署名，请通过第 12 条方式联系我们。'],
+          contacts: [], footnote: ''
+        },
+        {
+          id: 's6', num: '06', title: '影像与第三方内容',
+          paragraphs: ['文物影像的授权状态复杂，我们对此采取谨慎原则：'],
+          listItems: [
+            { k: '优先使用：', text: '公有领域作品、机构明确授权影像、作者以开放许可发布的照片。' },
+            { k: '水印与署名：', text: '我们不裁剪、不遮挡机构水印与摄影师署名，并在条目中标注来源。' },
+            { k: '无法确认授权时：', text: '在授权状态未明的情况下，我们宁可仅以文字与外部链接呈现，也不擅自转载。' },
+            { k: '版权投诉：', text: '若您是影像的权利人且认为使用不当，请提供权属证明与具体页面链接，我们将在核实后尽快处理（见第 10 条）。' }
+          ],
+          tags: [],
+          afterParagraphs: ['本网站可能包含指向第三方网站的链接。链接不代表我们对第三方内容的认可，第三方网站的内容、可用性与隐私做法由其自行负责。'],
+          contacts: [], footnote: ''
+        },
+        {
+          id: 's7', num: '07', title: '隐私与第三方服务',
+          paragraphs: ['本项目以“最小化收集”为原则：'],
+          listItems: [
+            { k: '无广告、无画像：', text: '本站不投放广告，不使用跨站追踪像素或行为画像工具。' },
+            { k: 'Cookie：', text: '本站自身不主动设置用于识别个人身份的 Cookie。若未来因功能需要引入，将在显著位置另行说明。' },
+            { k: '服务器日志：', text: '如为保障安全与统计访问量而记录日志，仅保留必要的技术信息（如 IP、时间、请求路径），并作短期保留，不用于识别个人。' },
+            { k: '第三方资源：', text: '本站加载 Leaflet 地图库、CARTO / OpenStreetMap 地图瓦片、Google Fonts 字体与 Font Awesome 图标库。这些服务可能按其自身政策记录请求信息，请查阅其隐私政策。' },
+            { k: '贡献者信息：', text: '参与社区贡献时提供的用户名、联系方式仅用于协作与署名，不对外售卖或用于营销。' }
+          ],
+          tags: [], afterParagraphs: [], contacts: [], footnote: ''
+        },
+        {
+          id: 's8', num: '08', title: '用户贡献与社区准则',
+          paragraphs: ['当您向本项目提交文献、条目、审阅意见或翻译时：'],
+          listItems: [
+            { k: '许可授权：', text: '您同意所提交内容以 CC BY-SA 4.0 许可发布，并允许本项目对其进行编辑、结构化与再分发。' },
+            { k: '权利保证：', text: '您保证对所提交内容拥有合法权利，或已获得权利人许可，不侵犯他人著作权、隐私权与名誉权。' },
+            { k: '署名：', text: '我们会在贡献记录与更新日志中保留贡献者署名，除非您明确选择匿名。' },
+            { k: '禁止内容：', text: '虚假或伪造信息、煽动仇恨与民族对立、人身攻击、未经授权的他人隐私信息、侵权影像、以及任何违法内容。' },
+            { k: '社区审阅：', text: '提交内容需经社区审阅后纳入数据库。我们保留对贡献内容进行编辑、合并、标注存疑或移除的权利，且无需事先同意。' }
+          ],
+          tags: [], afterParagraphs: [], contacts: [], footnote: ''
+        },
+        {
+          id: 's9', num: '09', title: '责任限制',
+          paragraphs: ['本网站及其内容按<strong>“现状”（as-is）</strong>提供，不附带任何明示或暗示的担保，包括但不限于适销性、特定用途适用性与不侵权担保。'],
+          listItems: [
+            { k: '使用风险自负：', text: '您理解并同意，使用本网站及依赖其内容的全部风险由您自行承担。' },
+            { k: '不作保证：', text: '我们不保证服务不间断、无错误、无病毒，也不保证内容完全准确或及时更新。' },
+            { k: '间接损失：', text: '在适用法律允许的最大范围内，本项目及贡献者不对因使用或无法使用本网站而产生的任何间接、附带、特殊或后果性损失承担责任。' },
+            { k: '第三方链接：', text: '对于第三方网站的内容、服务或主张，我们不承担任何责任。' }
+          ],
+          tags: [], afterParagraphs: [], contacts: [], footnote: ''
+        },
+        {
+          id: 's10', num: '10', title: '更正、下架与申诉',
+          paragraphs: ['我们相信，一个记录流失的知识库，必须首先具备被纠正的能力。以下请求均可通过第 12 条方式提出：'],
+          listItems: [
+            { k: '事实更正：', text: '请提供条目链接、错误描述与新证据（来源链接或文献信息），社区审阅后修正并记录。' },
+            { k: '名誉相关：', text: '若条目涉及对特定个人、机构或族群的失实指控，我们将优先复核；情况属实将立即更正或删除。' },
+            { k: '版权与影像下架：', text: '请提供权属证明与页面链接，我们在核实后移除或替换相关内容。' },
+            { k: '隐私请求：', text: '如页面包含您的个人信息且无公开必要，可请求删除或匿名化处理。' }
+          ],
+          tags: [],
+          afterParagraphs: ['处理流程一般为：提交请求 → 核对证据 → 社区审阅 → 执行修改 → 在更新日志中记录。我们会在合理期限内回复，通常不超过 <em>14 个工作日</em>。'],
+          contacts: [], footnote: ''
+        },
+        {
+          id: 's11', num: '11', title: '法律适用与争议解决',
+          paragraphs: ['本项目由分布于不同地区的志愿者共同维护，<strong>不指向任何单一司法管辖区的法律实体</strong>。因此：'],
+          listItems: [
+            { k: '', text: '本声明不排除任何适用法律中不得通过约定排除的强制性规定，包括消费者保护与人格权保护相关规范。' },
+            { k: '', text: '就本声明产生的分歧，各方应本着<strong>善意与协商</strong>原则解决。' },
+            { k: '', text: '若本声明任何条款被认定无效或不可执行，不影响其余条款的效力。' }
+          ],
+          tags: [], afterParagraphs: [], contacts: [], footnote: ''
+        },
+        {
+          id: 's12', num: '12', title: '声明更新与联系方式',
+          paragraphs: [
+            '本声明可能随项目发展而修订。<strong>重大变更</strong>将在首页与博客中公告；修订后的版本自发布之日起生效，并更新页面顶部的“最后更新”日期与版本号。',
+            '若您对本声明有任何疑问、更正请求或版权投诉，欢迎通过以下渠道联系我们：'
+          ],
+          listItems: [], tags: [], afterParagraphs: [],
+          contacts: [
+            { icon: 'fas fa-envelope', text: 'legal@heritage-homeward.org', href: 'mailto:legal@heritage-homeward.org' },
+            { icon: 'fab fa-github', text: 'GitHub 议题与讨论', href: '#' },
+            { icon: 'fas fa-scroll', text: '查看项目使命', href: '了解博客.html' },
+            { icon: 'fas fa-database', text: '开放数据与下载', href: '文物数据库.html' }
+          ],
+          footnote: '我们尊重所有文化与国家的历史叙述。本网站内容仅供教育与研究目的，不构成任何法律主张或政治声明。'
+        }
+      ],
+      footer: {
+        paragraphs: [
+          '本声明可能随项目发展而修订。<strong>重大变更</strong>将在首页与博客中公告；修订后的版本自发布之日起生效，并更新页面顶部的“最后更新”日期与版本号。',
+          '若您对本声明有任何疑问、更正请求或版权投诉，欢迎通过以下渠道联系我们：'
+        ],
+        contacts: [
+          { icon: 'fas fa-envelope', text: 'legal@heritage-homeward.org', href: 'mailto:legal@heritage-homeward.org' },
+          { icon: 'fab fa-github', text: 'GitHub 议题与讨论', href: '#' },
+          { icon: 'fas fa-scroll', text: '查看项目使命', href: '了解博客.html' },
+          { icon: 'fas fa-database', text: '开放数据与下载', href: '文物数据库.html' }
+        ],
+        footnote: '我们尊重所有文化与国家的历史叙述。本网站内容仅供教育与研究目的，不构成任何法律主张或政治声明。'
+      }
+    };
+
+    const STORAGE_KEY = 'heritage_homeward_edit_legal';
+    let state = deepClone(DEFAULT_DATA);
+    let dirty = false;
+
+    const root = document.getElementById('editor-root');
+    const formPanel = document.getElementById('form-panel');
+    const editStatus = document.getElementById('edit-status');
+
+    // ========================================================
+    // 工具函数
+    // ========================================================
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function escAttr(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function getByPath(obj, path) {
+      return path.split('.').reduce((cur, key) => {
+        if (cur == null) return undefined;
+        return Array.isArray(cur) ? cur[Number(key)] : cur[key];
+      }, obj);
+    }
+
+    function setByPath(obj, path, value) {
+      const parts = path.split('.');
+      let cur = obj;
+      for (let i = 0; i < parts.length - 1; i++) {
+        const key = parts[i];
+        cur = Array.isArray(cur) ? cur[Number(key)] : cur[key];
+      }
+      const last = parts[parts.length - 1];
+      if (Array.isArray(cur)) cur[Number(last)] = value;
+      else cur[last] = value;
+    }
+
+
+    function markDirty() {
+      dirty = true;
+      updateStatus();
+    }
+
+    function updateStatus() {
+      if (dirty) {
+        editStatus.innerHTML = '<i class="fas fa-pen"></i>有未保存的更改';
+        editStatus.classList.add('dirty');
+      } else {
+        editStatus.innerHTML = '<i class="fas fa-check-circle"></i>所有更改已保存到本地浏览器';
+        editStatus.classList.remove('dirty');
+      }
+    }
+
+    // ========================================================
+    // 默认新增项
+    // ========================================================
+    function defaultItemFor(path) {
+      const map = {
+        'hero.badges': { icon: 'fas fa-tag', text: '新徽章' },
+        'toc.items': (() => {
+          const n = state.toc.items.length + 1;
+          return { num: String(n).padStart(2, '0'), text: '新条款', href: '#s' + n };
+        })(),
+        'footer.paragraphs': '请输入说明段落。',
+        'footer.contacts': { icon: 'fas fa-envelope', text: '新联系方式', href: '#' }
+      };
+      return map[path] !== undefined ? map[path] : '';
+    }
+
+    function defaultClauseForToc(item) {
+      return {
+        id: (item.href || '').replace(/^#/, ''),
+        num: item.num,
+        title: item.text,
+        paragraphs: ['请输入条款正文。'],
+        listItems: [], tags: [], afterParagraphs: [], contacts: [], footnote: ''
+      };
+    }
+
+    function updateClauseCount() {
+      const el = document.getElementById('clause-count');
+      if (el) el.innerHTML = '<i class="fas fa-layer-group"></i> 共 ' + state.clauses.length + ' 条';
+    }
+
+    function defaultClauseFieldItem(field) {
+      const map = {
+        paragraphs: '请输入段落内容。',
+        listItems: { k: '要点：', text: '请填写说明。' },
+        tags: { color: 'green', icon: 'fas fa-check', text: '新标签' },
+        afterParagraphs: '请输入补充段落。',
+        contacts: { icon: 'fas fa-envelope', text: 'new@heritage-homeward.org', href: 'mailto:new@heritage-homeward.org' }
+      };
+      return map[field] !== undefined ? map[field] : '';
+    }
+
+    // ========================================================
+    // 面板 HTML
+    // ========================================================
+    function panelHTML() {
+      const d = state;
+      return `
+        <!-- 01 页面头部 -->
+        <section class="form-card">
+          <h2 class="form-card-title"><span class="num">01</span><i class="fas fa-heading"></i>页面头部</h2>
+          <div class="row-fields">
+            <div class="row-field" style="flex:0 1 160px">
+              <label class="form-label">顶部圆形图标 class</label>
+              <div class="icon-input">
+                <span class="icon-preview" data-icon-preview="hero.icon"><i class="${escAttr(d.hero.icon)}"></i></span>
+                <input class="form-input" data-bind="hero.icon" data-icon-for="hero.icon" value="${escAttr(d.hero.icon)}" placeholder="fas fa-gavel">
+              </div>
+            </div>
+            <div class="row-field" style="flex:1 1 140px">
+              <label class="form-label">主标题前缀</label>
+              <input class="form-input" data-bind="hero.prefix" value="${escAttr(d.hero.prefix)}">
+            </div>
+            <div class="row-field" style="flex:1 1 140px">
+              <label class="form-label">主标题强调词</label>
+              <input class="form-input" data-bind="hero.accent" value="${escAttr(d.hero.accent)}">
+            </div>
+          </div>
+          <div style="margin-top:.75rem;">
+            <label class="form-label">副标题 / 标语</label>
+            <textarea class="form-textarea" rows="2" data-bind="hero.tagline">${escHtml(d.hero.tagline)}</textarea>
+          </div>
+          <div class="sub-head" style="margin-top:.9rem;">
+            <h3><i class="fas fa-tags"></i> 头部徽章</h3>
+            <button type="button" class="add-node-btn" data-add="hero.badges"><i class="fas fa-plus"></i>添加徽章</button>
+          </div>
+          <div data-list="hero.badges"></div>
+        </section>
+
+        <!-- 02 顶部提示 -->
+        <section class="form-card">
+          <h2 class="form-card-title"><span class="num">02</span><i class="fas fa-exclamation-circle"></i>顶部提示块</h2>
+          <div class="sub-head">
+            <h3><i class="fas fa-align-left"></i> 提示段落</h3>
+            <button type="button" class="add-node-btn" data-add="notice.paragraphs"><i class="fas fa-plus"></i>添加段落</button>
+          </div>
+          <div data-list="notice.paragraphs"></div>
+        </section>
+
+        <!-- 03 条款目录 -->
+        <section class="form-card">
+          <h2 class="form-card-title"><span class="num">03</span><i class="fas fa-list-ul"></i>条款目录</h2>
+          <div>
+            <label class="form-label">目录标题</label>
+            <input class="form-input" data-bind="toc.title" value="${escAttr(d.toc.title)}">
+          </div>
+          <div class="sub-head" style="margin-top:.9rem;">
+            <h3><i class="fas fa-link"></i> 目录条目</h3>
+            <button type="button" class="add-node-btn" data-add="toc.items"><i class="fas fa-plus"></i>添加目录项</button>
+          </div>
+          <div data-list="toc.items"></div>
+          <p class="form-hint"><i class="fas fa-info-circle mr-1"></i>目录条目与下方条款内容一一对应：新增或移除目录项会同步增删改条款内容，修改编号、目录文案或锚点也会同步至对应条款。</p>
+        </section>
+
+        <!-- 04 条款内容 -->
+        <section class="form-card">
+          <h2 class="form-card-title"><span class="num">04</span><i class="fas fa-file-contract"></i>条款内容（01–12）</h2>
+          <div class="sub-head">
+            <h3 id="clause-count"><i class="fas fa-layer-group"></i> 共 ${d.clauses.length} 条</h3>
+          </div>
+          <div id="clauses-container"></div>
+        </section>
+
+        <!-- 05 声明更新与联系方式 -->
+        <section class="form-card">
+          <h2 class="form-card-title"><span class="num">05</span><i class="fas fa-envelope-open-text"></i>声明更新与联系方式</h2>
+          <div class="sub-head">
+            <h3><i class="fas fa-align-left"></i> 更新说明</h3>
+            <button type="button" class="add-node-btn" data-add="footer.paragraphs"><i class="fas fa-plus"></i>添加段落</button>
+          </div>
+          <div data-list="footer.paragraphs"></div>
+          <div class="sub-head" style="margin-top:.9rem;">
+            <h3><i class="fas fa-address-card"></i> 联系方式卡片</h3>
+            <button type="button" class="add-node-btn" data-add="footer.contacts"><i class="fas fa-plus"></i>添加联系方式</button>
+          </div>
+          <div data-list="footer.contacts"></div>
+          <div style="margin-top:.9rem;">
+            <label class="form-label">底部说明</label>
+            <textarea class="form-textarea" rows="2" data-bind="footer.footnote">${escHtml(d.footer.footnote)}</textarea>
+          </div>
+          <p class="form-hint">
+            <i class="fas fa-info-circle mr-1"></i>
+            对应前台「声明更新与联系方式」区块；编辑模式下仅修改配置，不改变前台页面文件。
+          </p>
+        </section>
+      `;
+    }
+
+    // ========================================================
+    // 动态列表渲染（头部徽章 / 提示段落 / 目录）
+    // ========================================================
+    function iconFieldHTML(path, index, value) {
+      return `
+        <div class="row-field" style="flex:1 1 170px">
+          <label class="mini-label">图标 class</label>
+          <div class="icon-input">
+            <span class="icon-preview" data-icon-preview="${path}.${index}.icon"><i class="${escAttr(value)}"></i></span>
+            <input class="form-input" data-bind="${path}.${index}.icon" data-icon-for="${path}.${index}.icon" value="${escAttr(value)}" placeholder="fas fa-link">
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHeroBadges() {
+      const path = 'hero.badges';
+      const arr = state.hero.badges;
+      const el = document.querySelector('[data-list="' + path + '"]');
+      if (!el) return;
+      if (!arr.length) {
+        el.innerHTML = '<div class="empty-list">暂无徽章，点击上方“添加徽章”。</div>';
+        return;
+      }
+      el.innerHTML = arr.map((item, i) => `
+        <div class="list-row">
+          <div class="row-fields">
+            ${iconFieldHTML(path, i, item.icon)}
+            <div class="row-field" style="flex:2 1 200px">
+              <label class="mini-label">徽章文本</label>
+              <input class="form-input" data-bind="${path}.${i}.text" value="${escAttr(item.text)}">
+            </div>
+          </div>
+          <button type="button" class="btn-mini danger" data-remove="${path}" data-index="${i}">
+            <i class="fas fa-trash"></i>移除
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderNoticeParagraphs() {
+      const path = 'notice.paragraphs';
+      const arr = state.notice.paragraphs;
+      const el = document.querySelector('[data-list="' + path + '"]');
+      if (!el) return;
+      if (!arr.length) {
+        el.innerHTML = '<div class="empty-list">暂无段落，点击上方“添加段落”。</div>';
+        return;
+      }
+      el.innerHTML = arr.map((text, i) => `
+        <div class="list-row">
+          <div class="row-fields">
+            <div class="row-field" style="flex:1 1 100%">
+              <label class="mini-label">段落 ${i + 1}（支持 strong / em）</label>
+              <textarea class="form-textarea no-scrollbar" rows="3" data-bind="${path}.${i}">${escHtml(text)}</textarea>
+            </div>
+          </div>
+          <button type="button" class="btn-mini danger" data-remove="${path}" data-index="${i}">
+            <i class="fas fa-trash"></i>移除
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderTocItems() {
+      const path = 'toc.items';
+      const arr = state.toc.items;
+      const el = document.querySelector('[data-list="' + path + '"]');
+      if (!el) return;
+      if (!arr.length) {
+        el.innerHTML = '<div class="empty-list">暂无目录项，点击上方“添加目录项”。</div>';
+        return;
+      }
+      el.innerHTML = arr.map((item, i) => `
+        <div class="list-row">
+          <div class="row-fields">
+            <div class="row-field" style="flex:0 1 76px">
+              <label class="mini-label">编号</label>
+              <input class="form-input" data-bind="${path}.${i}.num" value="${escAttr(item.num)}">
+            </div>
+            <div class="row-field" style="flex:1 1 180px">
+              <label class="mini-label">目录文案</label>
+              <input class="form-input" data-bind="${path}.${i}.text" value="${escAttr(item.text)}">
+            </div>
+            <div class="row-field" style="flex:0 1 100px">
+              <label class="mini-label">锚点</label>
+              <input class="form-input" data-bind="${path}.${i}.href" value="${escAttr(item.href)}" placeholder="#s1">
+            </div>
+          </div>
+          <button type="button" class="btn-mini danger" data-remove="${path}" data-index="${i}">
+            <i class="fas fa-trash"></i>移除
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderFooterParagraphs() {
+      const path = 'footer.paragraphs';
+      const arr = state.footer.paragraphs;
+      const el = document.querySelector('[data-list="' + path + '"]');
+      if (!el) return;
+      if (!arr.length) {
+        el.innerHTML = '<div class="empty-list">暂无说明段落，点击上方“添加段落”。</div>';
+        return;
+      }
+      el.innerHTML = arr.map((text, i) => `
+        <div class="list-row">
+          <div class="row-fields">
+            <div class="row-field" style="flex:1 1 100%">
+              <label class="mini-label">说明段落 ${i + 1}</label>
+              <textarea class="form-textarea no-scrollbar" rows="3" data-bind="${path}.${i}">${escHtml(text)}</textarea>
+            </div>
+          </div>
+          <button type="button" class="btn-mini danger" data-remove="${path}" data-index="${i}">
+            <i class="fas fa-trash"></i>移除
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderFooterContacts() {
+      const path = 'footer.contacts';
+      const arr = state.footer.contacts;
+      const el = document.querySelector('[data-list="' + path + '"]');
+      if (!el) return;
+      if (!arr.length) {
+        el.innerHTML = '<div class="empty-list">暂无联系方式，点击上方“添加联系方式”。</div>';
+        return;
+      }
+      el.innerHTML = arr.map((item, i) => `
+        <div class="list-row">
+          <div class="row-fields">
+            ${iconFieldHTML(path, i, item.icon)}
+            <div class="row-field" style="flex:1 1 160px">
+              <label class="mini-label">显示文本</label>
+              <input class="form-input" data-bind="${path}.${i}.text" value="${escAttr(item.text || '')}">
+            </div>
+            <div class="row-field" style="flex:1 1 180px">
+              <label class="mini-label">链接地址</label>
+              <input class="form-input" data-bind="${path}.${i}.href" value="${escAttr(item.href || '')}">
+            </div>
+          </div>
+          <button type="button" class="btn-mini danger" data-remove="${path}" data-index="${i}">
+            <i class="fas fa-trash"></i>移除
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // ========================================================
+    // 条款渲染
+    // ========================================================
+    function renderClauses() {
+      const container = document.getElementById('clauses-container');
+      if (!container) return;
+
+      if (!state.clauses.length) {
+        container.innerHTML = '<div class="empty-list">暂无条款，请在上方“条款目录”添加目录项。</div>';
+        return;
+      }
+
+      container.innerHTML = state.clauses.map((c, ci) => `
+        <details class="clause-block" data-clause-index="${ci}" ${ci === 0 ? 'open' : ''}>
+          <summary>
+            <span class="clause-num">${escHtml(c.num || '')}</span>
+            <span class="clause-title-preview">${escHtml(c.title || '未命名条款')}</span>
+          </summary>
+          <div class="clause-body" data-clause-body="${ci}"></div>
+        </details>
+      `).join('');
+
+      state.clauses.forEach((_, ci) => renderClauseBody(ci));
+    }
+
+    function renderClauseBody(ci) {
+      const c = state.clauses[ci];
+      const body = document.querySelector('[data-clause-body="' + ci + '"]');
+      if (!body) return;
+      const base = 'clauses.' + ci;
+
+      body.innerHTML = `
+        <div class="row-fields" style="margin-top:.75rem;">
+          <div class="row-field" style="flex:0 1 90px">
+            <label class="mini-label">条款编号</label>
+            <input class="form-input" data-bind="${base}.num" value="${escAttr(c.num)}">
+          </div>
+          <div class="row-field" style="flex:1 1 220px">
+            <label class="mini-label">条款标题</label>
+            <input class="form-input" data-bind="${base}.title" value="${escAttr(c.title)}">
+          </div>
+          <div class="row-field" style="flex:0 1 100px">
+            <label class="mini-label">锚点 ID</label>
+            <input class="form-input" data-bind="${base}.id" value="${escAttr(c.id)}" placeholder="s1">
+          </div>
+        </div>
+
+        <div class="sub-head" style="margin-top:.9rem;">
+          <h3><i class="fas fa-align-left"></i> 正文段落</h3>
+          <button type="button" class="add-node-btn" data-add-clause="${ci}" data-field="paragraphs"><i class="fas fa-plus"></i>添加段落</button>
+        </div>
+        <div data-clause-list="${base}.paragraphs"></div>
+
+        <div class="sub-head" style="margin-top:.9rem;">
+          <h3><i class="fas fa-list"></i> 要点列表</h3>
+          <button type="button" class="add-node-btn" data-add-clause="${ci}" data-field="listItems"><i class="fas fa-plus"></i>添加要点</button>
+        </div>
+        <div data-clause-list="${base}.listItems"></div>
+
+        <div class="sub-head" style="margin-top:.9rem;">
+          <h3><i class="fas fa-tags"></i> 状态标签</h3>
+          <button type="button" class="add-node-btn" data-add-clause="${ci}" data-field="tags"><i class="fas fa-plus"></i>添加标签</button>
+        </div>
+        <div data-clause-list="${base}.tags"></div>
+
+        <div class="sub-head" style="margin-top:.9rem;">
+          <h3><i class="fas fa-align-right"></i> 末尾段落</h3>
+          <button type="button" class="add-node-btn" data-add-clause="${ci}" data-field="afterParagraphs"><i class="fas fa-plus"></i>添加段落</button>
+        </div>
+        <div data-clause-list="${base}.afterParagraphs"></div>
+
+        <div class="sub-head" style="margin-top:.9rem;">
+          <h3><i class="fas fa-address-card"></i> 联系方式卡片</h3>
+          <button type="button" class="add-node-btn" data-add-clause="${ci}" data-field="contacts"><i class="fas fa-plus"></i>添加联系方式</button>
+        </div>
+        <div data-clause-list="${base}.contacts"></div>
+
+        <div style="margin-top:.9rem;">
+          <label class="form-label">底部补充说明</label>
+          <textarea class="form-textarea" rows="2" data-bind="${base}.footnote" placeholder="可留空">${escHtml(c.footnote || '')}</textarea>
+        </div>
+      `;
+
+      renderClauseFieldList(ci, 'paragraphs');
+      renderClauseFieldList(ci, 'listItems');
+      renderClauseFieldList(ci, 'tags');
+      renderClauseFieldList(ci, 'afterParagraphs');
+      renderClauseFieldList(ci, 'contacts');
+    }
+
+    function renderClauseFieldList(ci, field) {
+      const base = 'clauses.' + ci + '.' + field;
+      const arr = getByPath(state, base);
+      const el = document.querySelector('[data-clause-list="' + base + '"]');
+      if (!el) return;
+      if (!arr || !arr.length) {
+        el.innerHTML = '<div class="empty-list">暂无内容，点击上方按钮添加。</div>';
+        return;
+      }
+
+      if (field === 'paragraphs' || field === 'afterParagraphs') {
+        el.innerHTML = arr.map((text, i) => `
+          <div class="list-row">
+            <div class="row-fields">
+              <div class="row-field" style="flex:1 1 100%">
+                <textarea class="form-textarea no-scrollbar" rows="3" data-bind="${base}.${i}">${escHtml(text)}</textarea>
+              </div>
+            </div>
+            <button type="button" class="btn-mini danger" data-remove-clause="${ci}" data-field="${field}" data-index="${i}">
+              <i class="fas fa-trash"></i>移除
+            </button>
+          </div>
+        `).join('');
+        return;
+      }
+
+      if (field === 'listItems') {
+        el.innerHTML = arr.map((item, i) => `
+          <div class="list-row">
+            <div class="row-fields">
+              <div class="row-field" style="flex:0 1 150px">
+                <label class="mini-label">要点关键词（可选）</label>
+                <input class="form-input" data-bind="${base}.${i}.k" value="${escAttr(item.k || '')}" placeholder="如 事实更正：">
+              </div>
+              <div class="row-field" style="flex:2 1 220px">
+                <label class="mini-label">说明文本（支持 strong / em）</label>
+                <textarea class="form-textarea no-scrollbar" rows="2" data-bind="${base}.${i}.text">${escHtml(item.text || '')}</textarea>
+              </div>
+            </div>
+            <button type="button" class="btn-mini danger" data-remove-clause="${ci}" data-field="${field}" data-index="${i}">
+              <i class="fas fa-trash"></i>移除
+            </button>
+          </div>
+        `).join('');
+        return;
+      }
+
+      if (field === 'tags') {
+        el.innerHTML = arr.map((item, i) => `
+          <div class="list-row">
+            <div class="row-fields">
+              <div class="row-field" style="flex:0 1 92px">
+                <label class="mini-label">颜色</label>
+                <select class="form-select" data-bind="${base}.${i}.color">
+                  <option value="green" ${item.color === 'green' ? 'selected' : ''}>绿色</option>
+                  <option value="amber" ${item.color === 'amber' ? 'selected' : ''}>黄色</option>
+                  <option value="blue" ${item.color === 'blue' ? 'selected' : ''}>蓝色</option>
+                </select>
+              </div>
+              <div class="row-field" style="flex:0 1 150px">
+                <label class="mini-label">图标 class</label>
+                <div class="icon-input">
+                  <span class="icon-preview" data-icon-preview="${base}.${i}.icon"><i class="${escAttr(item.icon)}"></i></span>
+                  <input class="form-input" data-bind="${base}.${i}.icon" data-icon-for="${base}.${i}.icon" value="${escAttr(item.icon)}">
+                </div>
+              </div>
+              <div class="row-field" style="flex:1 1 130px">
+                <label class="mini-label">标签文案</label>
+                <input class="form-input" data-bind="${base}.${i}.text" value="${escAttr(item.text || '')}">
+              </div>
+              <div class="row-field" style="flex:0 0 auto; display:flex; align-items:flex-end;">
+                <span class="tag-preview ${escAttr(item.color || 'green')}">
+                  <i class="${escAttr(item.icon || 'fas fa-tag')}"></i>${escHtml(item.text || '标签')}
+                </span>
+              </div>
+            </div>
+            <button type="button" class="btn-mini danger" data-remove-clause="${ci}" data-field="${field}" data-index="${i}">
+              <i class="fas fa-trash"></i>移除
+            </button>
+          </div>
+        `).join('');
+        return;
+      }
+
+      if (field === 'contacts') {
+        el.innerHTML = arr.map((item, i) => `
+          <div class="list-row">
+            <div class="row-fields">
+              ${iconFieldHTML(base, i, item.icon)}
+              <div class="row-field" style="flex:1 1 160px">
+                <label class="mini-label">显示文本</label>
+                <input class="form-input" data-bind="${base}.${i}.text" value="${escAttr(item.text || '')}">
+              </div>
+              <div class="row-field" style="flex:1 1 180px">
+                <label class="mini-label">链接地址</label>
+                <input class="form-input" data-bind="${base}.${i}.href" value="${escAttr(item.href || '')}">
+              </div>
+            </div>
+            <button type="button" class="btn-mini danger" data-remove-clause="${ci}" data-field="${field}" data-index="${i}">
+              <i class="fas fa-trash"></i>移除
+            </button>
+          </div>
+        `).join('');
+        return;
+      }
+    }
+
+    // ========================================================
+    // 渲染全部
+    // ========================================================
+    const globalRendererMap = {
+      'hero.badges': renderHeroBadges,
+      'notice.paragraphs': renderNoticeParagraphs,
+      'toc.items': renderTocItems,
+      'footer.paragraphs': renderFooterParagraphs,
+      'footer.contacts': renderFooterContacts
+    };
+
+    function renderAllLists() {
+      Object.keys(globalRendererMap).forEach(k => globalRendererMap[k]());
+      renderClauses();
+    }
+
+    function autoGrowTextarea(el) {
+      if (!el || el.tagName !== 'TEXTAREA') return;
+      el.style.height = 'auto';
+      const borders = el.offsetHeight - el.clientHeight;
+      el.style.height = (el.scrollHeight + borders) + 'px';
+    }
+
+    function autoGrowAll() {
+      root.querySelectorAll('textarea.form-textarea').forEach(autoGrowTextarea);
+    }
+
+    function renderForm() {
+      formPanel.innerHTML = panelHTML();
+      renderAllLists();
+    }
+
+    // ========================================================
+    // 持久化
+    // ========================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved === 'object') {
+          state = Object.assign(deepClone(DEFAULT_DATA), saved);
+          // 兼容旧版「页脚」结构（line1/line2 等），第 5 模块改版后以 paragraphs/contacts/footnote 为准
+          if (!state.footer || !Array.isArray(state.footer.paragraphs)) {
+            state.footer = deepClone(DEFAULT_DATA.footer);
+          }
+        }
+      } catch (e) {
+        // 忽略损坏数据
+      }
+    }
+
+    function saveAll() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        dirty = false;
+        updateStatus();
+      } catch (e) {
+      }
+    }
+
+    // ========================================================
+    // 事件委托
+    // ========================================================
+    function handleInput(e) {
+      const el = e.target;
+      if (!el.matches('[data-bind]')) return;
+
+      const path = el.dataset.bind;
+      const value = el.value;
+      setByPath(state, path, value);
+      markDirty();
+
+      if (el.tagName === 'TEXTAREA') autoGrowTextarea(el);
+
+      if (el.dataset.iconFor) {
+        const preview = document.querySelector('[data-icon-preview="' + el.dataset.iconFor + '"] i');
+        if (preview) preview.className = value.trim() || 'fas fa-link';
+      }
+
+      // 更新摘要标题
+      if (/^clauses\.\d+\.(num|title)$/.test(path)) {
+        const ci = Number(path.split('.')[1]);
+        const details = document.querySelector('details[data-clause-index="' + ci + '"]');
+        if (details) {
+          const numEl = details.querySelector('summary .clause-num');
+          const titleEl = details.querySelector('summary .clause-title-preview');
+          if (numEl) numEl.textContent = state.clauses[ci].num || '';
+          if (titleEl) titleEl.textContent = state.clauses[ci].title || '未命名条款';
+        }
+      }
+
+      // 更新标签预览
+      if (/^clauses\.\d+\.tags\.\d+\.(color|icon|text)$/.test(path)) {
+        renderClauseFieldList(Number(path.split('.')[1]), 'tags');
+      }
+
+      // 目录项变更同步到对应条款（索引一一对应）
+      const tocMatch = path.match(/^toc\.items\.(\d+)\.(num|text|href)$/);
+      if (tocMatch) {
+        const ci = Number(tocMatch[1]);
+        const field = tocMatch[2];
+        const clause = state.clauses[ci];
+        if (clause) {
+          const clauseField = field === 'text' ? 'title' : field === 'href' ? 'id' : 'num';
+          clause[clauseField] = field === 'href' ? value.replace(/^#/, '') : value;
+          const boundInput = document.querySelector('[data-bind="clauses.' + ci + '.' + clauseField + '"]');
+          if (boundInput && boundInput.value !== clause[clauseField]) boundInput.value = clause[clauseField];
+          const details = document.querySelector('details[data-clause-index="' + ci + '"]');
+          if (details) {
+            const numEl = details.querySelector('summary .clause-num');
+            const titleEl = details.querySelector('summary .clause-title-preview');
+            if (numEl) numEl.textContent = clause.num || '';
+            if (titleEl) titleEl.textContent = clause.title || '未命名条款';
+          }
+        }
+      }
+    }
+
+    root.addEventListener('input', handleInput);
+    root.addEventListener('change', handleInput);
+
+    root.addEventListener('click', e => {
+      // 添加全局列表项
+      const addBtn = e.target.closest('[data-add]');
+      if (addBtn) {
+        const path = addBtn.dataset.add;
+        const arr = getByPath(state, path);
+        if (!Array.isArray(arr)) return;
+        const item = defaultItemFor(path);
+        arr.push(item);
+        if (path === 'toc.items') {
+          state.clauses.push(defaultClauseForToc(item));
+          renderClauses();
+          updateClauseCount();
+        }
+        if (globalRendererMap[path]) globalRendererMap[path]();
+        markDirty();
+        return;
+      }
+
+      // 添加条款内字段项
+      const addClauseBtn = e.target.closest('[data-add-clause]');
+      if (addClauseBtn) {
+        const ci = Number(addClauseBtn.dataset.addClause);
+        const field = addClauseBtn.dataset.field;
+        const arr = getByPath(state, 'clauses.' + ci + '.' + field);
+        if (!Array.isArray(arr)) return;
+        arr.push(defaultClauseFieldItem(field));
+        renderClauseFieldList(ci, field);
+        markDirty();
+        return;
+      }
+
+      // 移除全局列表项
+      const remBtn = e.target.closest('[data-remove]');
+      if (remBtn) {
+        const path = remBtn.dataset.remove;
+        const idx = Number(remBtn.dataset.index);
+        const arr = getByPath(state, path);
+        if (!Array.isArray(arr)) return;
+        arr.splice(idx, 1);
+        if (path === 'toc.items') {
+          state.clauses.splice(idx, 1);
+          renderClauses();
+          updateClauseCount();
+        }
+        if (globalRendererMap[path]) globalRendererMap[path]();
+        markDirty();
+        return;
+      }
+
+      // 移除条款内字段项
+      const remClauseBtn = e.target.closest('[data-remove-clause]');
+      if (remClauseBtn) {
+        const ci = Number(remClauseBtn.dataset.removeClause);
+        const field = remClauseBtn.dataset.field;
+        const idx = Number(remClauseBtn.dataset.index);
+        const arr = getByPath(state, 'clauses.' + ci + '.' + field);
+        if (!Array.isArray(arr)) return;
+        arr.splice(idx, 1);
+        renderClauseFieldList(ci, field);
+        markDirty();
+      }
+    });
+
+    document.getElementById('save-fab').addEventListener('click', saveAll);
+
+    // 移动端菜单
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    }
+
+    // ========================================================
+    // 初始化
+    // ========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderForm();
+      autoGrowAll();
+      new MutationObserver(autoGrowAll).observe(formPanel, { childList: true, subtree: true });
+      updateStatus();
+    });
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>新建事件 · 后台 · 归乡 Heritage Homeward</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Inter:wght@400;600&display=swap');
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Serif SC', serif;
+      background-color: #0b0d0f;
+      color: #e5e3db;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: scroll;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+
+    html {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .serif {
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    .text-gold {
+      color: #b8963c;
+    }
+
+    /* 页面标题：与了解博客.html 一致 */
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .page-head h1 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem;
+      color: #e5e3db;
+    }
+
+    .page-head .sub {
+      font-size: 0.8rem;
+      color: #6b6560;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* 工具栏：与了解博客.html 一致 */
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.95rem;
+      background: #111317;
+      border: 1px solid #1e2025;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .edit-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: #6b6560;
+      line-height: 1.5;
+    }
+
+    .edit-status.dirty {
+      color: #d4af37;
+      font-weight: 600;
+    }
+
+    .edit-status.dirty::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d4af37;
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.8);
+      animation: pulse 1.5s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    .bg-gold {
+      background-color: #b8963c;
+    }
+
+    .border-gold {
+      border-color: #b8963c;
+    }
+
+    .hover-gold:hover {
+      color: #b8963c;
+    }
+
+    /* 状态徽章（沿用事件详情页配色） */
+    .badge-returned {
+      background: #1e3a2fcc;
+      color: #6fcf97;
+      border: 1px solid #2a5a3e;
+    }
+
+    .badge-disputed {
+      background: #3d3a1acc;
+      color: #f2c94c;
+      border: 1px solid #5a5428;
+    }
+
+    .badge-unclaimed {
+      background: #3a1e1ecc;
+      color: #eb5757;
+      border: 1px solid #5a2a2a;
+    }
+
+    .badge-treaty {
+      background: #1a2a3acc;
+      color: #6fb1f2;
+      border: 1px solid #2a4a6a;
+    }
+
+    /* 表单卡片 */
+    .form-card {
+      background: #111317;
+      border: 1px solid #1e2025;
+      border-radius: 14px;
+      padding: 1.6rem 1.8rem;
+      margin-bottom: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: linear-gradient(180deg, #b8963c 0%, rgba(184, 150, 60, 0.12) 100%);
+    }
+
+    .form-card:hover {
+      border-color: #2a2d33;
+      box-shadow: 0 0 24px rgba(184, 150, 60, 0.08);
+    }
+
+    .form-card-title {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #f7e7c8;
+      letter-spacing: 1px;
+      margin-bottom: 1.1rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .form-card-title .num {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #b8963c;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .form-card-title i {
+      color: #b8963c;
+      font-size: 1rem;
+    }
+
+    /* 表单元素 */
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      color: #9a9484;
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.4px;
+    }
+
+    .form-label .req {
+      color: #fbbf24;
+      margin-left: 0.25rem;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      background: #1a1c20;
+      border: 1px solid #333;
+      color: #e5e3db;
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: #b8963c;
+      box-shadow: 0 0 0 3px rgba(184, 150, 60, 0.08);
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: #5a5750;
+    }
+
+    .form-textarea {
+      resize: none;
+      overflow: hidden;
+      box-sizing: border-box;
+      line-height: 1.7;
+    }
+
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239a9484' d='M6 8L2 4h8z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      padding-right: 2rem;
+    }
+
+    /* 年份输入框：隐藏上下调节按钮，仅保留手动输入 */
+    #year {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    #year::-webkit-inner-spin-button,
+    #year::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 0;
+    }
+
+    /* 选择文物档案下拉：隐藏滚动条 */
+    #artifact-select {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    #artifact-select::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    /* 精确日期选择器：深色金色调，替代浏览器默认日历 */
+    .date-picker {
+      position: relative;
+    }
+
+    .date-picker-trigger {
+      width: 100%;
+      background: #1a1c20;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.85rem;
+      color: #e5e3db;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .date-picker-trigger:hover {
+      border-color: #4a4538;
+    }
+
+    .date-picker.open .date-picker-trigger,
+    .date-picker-trigger:focus {
+      outline: none;
+      border-color: #b8963c;
+      box-shadow: 0 0 0 3px rgba(184, 150, 60, 0.08);
+    }
+
+    .date-picker-icon {
+      color: #b8963c;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+    }
+
+    .date-picker-text {
+      flex: 1;
+      color: #e5e3db;
+    }
+
+    .date-picker-text.placeholder {
+      color: #5a5750;
+    }
+
+    .date-picker-clear {
+      background: none;
+      border: none;
+      color: #6b6560;
+      cursor: pointer;
+      padding: 0 0.15rem;
+      font-size: 0.72rem;
+      opacity: 0;
+      transition: color 0.2s, opacity 0.2s;
+    }
+
+    .date-picker-trigger:hover .date-picker-clear,
+    .date-picker.has-value .date-picker-clear {
+      opacity: 1;
+    }
+
+    .date-picker-clear:hover {
+      color: #eb5757;
+    }
+
+    .date-picker-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      min-width: 250px;
+      background: #16181c;
+      border: 1px solid #333;
+      border-radius: 10px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      padding: 0.75rem;
+      z-index: 80;
+      display: none;
+    }
+
+    .date-picker.open .date-picker-panel {
+      display: block;
+      animation: dp-fade 0.16s ease-out;
+    }
+
+    @keyframes dp-fade {
+      from {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dp-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.6rem;
+    }
+
+    .dp-title {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #f7e7c8;
+      letter-spacing: 0.5px;
+    }
+
+    .dp-nav {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: #1a1c20;
+      border: 1px solid #2a2a2a;
+      color: #9a9484;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      transition: all 0.2s;
+    }
+
+    .dp-nav:hover {
+      color: #b8963c;
+      border-color: #b8963c;
+    }
+
+    .dp-weekdays,
+    .dp-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+
+    .dp-weekdays span {
+      text-align: center;
+      font-size: 0.7rem;
+      color: #6b6560;
+      padding: 0.25rem 0;
+    }
+
+    .dp-day {
+      height: 30px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      color: #e5e3db;
+      font-size: 0.78rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .dp-day:hover {
+      background: rgba(184, 150, 60, 0.16);
+      color: #f7e7c8;
+    }
+
+    .dp-day.other-month {
+      color: #4a4740;
+    }
+
+    .dp-day.today {
+      border: 1px solid #b8963c;
+      color: #b8963c;
+    }
+
+    .dp-day.selected,
+    .dp-day.selected:hover {
+      background: #b8963c;
+      color: #0b0d0f;
+      font-weight: 600;
+    }
+
+    .dp-footer {
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid #2a2a2a;
+      margin-top: 0.55rem;
+      padding-top: 0.55rem;
+    }
+
+    .dp-footer button {
+      background: none;
+      border: none;
+      color: #b8963c;
+      font-size: 0.75rem;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .dp-footer button:hover {
+      color: #d4af37;
+      background: rgba(184, 150, 60, 0.1);
+    }
+
+    .form-hint {
+      font-size: 0.72rem;
+      color: #6b6560;
+      margin-top: 0.3rem;
+      line-height: 1.5;
+    }
+
+    /* 图片上传区域 */
+    .upload-area {
+      border: 1.5px dashed #3a3832;
+      border-radius: 12px;
+      padding: 1.6rem 1rem;
+      text-align: center;
+      background: #16191e;
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+
+    .upload-area:hover,
+    .upload-area.dragover {
+      border-color: #b8963c;
+      background: rgba(184, 150, 60, 0.05);
+    }
+
+    .upload-area i {
+      font-size: 1.9rem;
+      color: #6b6560;
+      margin-bottom: 0.5rem;
+      transition: color 0.25s;
+    }
+
+    .upload-area:hover i,
+    .upload-area.dragover i {
+      color: #b8963c;
+    }
+
+    .upload-preview {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #2a2a2a;
+      background: #1a1c20;
+    }
+
+    .upload-preview img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .upload-preview .remove-btn {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(11, 13, 15, 0.75);
+      border: 1px solid #3a3832;
+      color: #cfc0a9;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      transition: all 0.2s;
+    }
+
+    .upload-preview .remove-btn:hover {
+      background: #3a1e1e;
+      border-color: #5a2a2a;
+      color: #eb5757;
+    }
+
+    /* 所属文物档案预览卡 */
+    .artifact-preview {
+      background: #16191e;
+      border: 1px solid #1e2025;
+      border-radius: 12px;
+      padding: 1.1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .artifact-preview .ap-head {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .artifact-preview .ap-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background: #1a1c20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.4rem;
+      color: #b8963c;
+      opacity: 0.85;
+    }
+
+    .artifact-preview .ap-name {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #e5e3db;
+      letter-spacing: 0.3px;
+    }
+
+    .artifact-preview .ap-meta {
+      font-size: 0.75rem;
+      color: #9a9484;
+      margin-top: 0.25rem;
+    }
+
+    .artifact-preview .ap-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 0.75rem;
+    }
+
+    .artifact-preview .ap-actions a {
+      color: #b8963c;
+      text-decoration: none;
+      transition: color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .artifact-preview .ap-actions a:hover {
+      color: #d4af37;
+    }
+
+    .artifact-preview .ap-empty {
+      text-align: center;
+      padding: 1rem 0;
+      color: #6b6560;
+      font-size: 0.82rem;
+    }
+
+    /* 右下角悬浮按钮 */
+    .fab {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #b8963c;
+      color: #0b0d0f;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.8rem 1.4rem;
+      border-radius: 2rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s;
+      white-space: nowrap;
+    }
+
+    .fab:hover {
+      background: #d4af37;
+      transform: translateY(-1px);
+    }
+
+    .fab:active {
+      transform: translateY(0);
+    }
+
+
+    @media (max-width: 640px) {
+      .page-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .page-head h1 {
+        font-size: 1.35rem;
+      }
+
+      .form-card {
+        padding: 1.2rem 1.1rem;
+      }
+
+      .fab {
+        bottom: 1rem;
+        right: 1rem;
+        padding: 0.7rem 1.1rem;
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+  <!-- ========== 顶部导航（后台统一，已移除流失地图） ========== -->
+  <header
+    class="border-b border-gray-800 px-4 md:px-6 py-3 flex justify-between items-center bg-[#0b0d0f] z-30 sticky top-0">
+    <div class="flex items-center space-x-3">
+      <a href="index.html" class="text-lg md:text-xl serif text-gold hover:opacity-80 transition">
+        <i class="fas fa-archway mr-2"></i>归乡 · 后台
+      </a>
+      <span class="hidden sm:inline text-xs text-gray-600 border border-gray-800 rounded-full px-2 py-0.5">新建事件</span>
+    </div>
+    <nav class="hidden md:flex items-center space-x-5 text-sm text-gray-400">
+      <a href="index.html" class="hover:text-white transition">档案库</a>
+      <a href="#" class="text-gold font-semibold border-b border-gold pb-1">时间轴</a>
+      <a href="数据库.html" class="hover:text-white transition">数据库</a>
+      <a href="关于.html" class="hover:text-white transition">关于</a>
+      <a href="index.html"
+        class="text-xs border border-gray-700 rounded-full px-3 py-1 hover:border-gold hover:text-gold transition">
+        <i class="fas fa-arrow-up-right-from-square mr-1 text-[10px]"></i>返回前台
+      </a>
+    </nav>
+    <button class="md:hidden text-gray-400 hover:text-white text-lg" id="mobile-menu-btn" aria-label="菜单">
+      <i class="fas fa-bars"></i>
+    </button>
+  </header>
+
+  <!-- 移动端菜单 -->
+  <div class="md:hidden bg-[#0b0d0f] border-b border-gray-800 px-6 py-3 space-y-2 hidden" id="mobile-menu">
+    <a href="index.html" class="block text-sm text-gray-400 hover:text-white transition py-1">档案库</a>
+    <a href="#" class="block text-sm text-gold font-semibold py-1">时间轴</a>
+    <a href="数据库.html" class="block text-sm text-gray-400 hover:text-white transition py-1">数据库</a>
+    <a href="关于.html" class="block text-sm text-gray-400 hover:text-white transition py-1">关于</a>
+    <a href="index.html" class="block text-sm text-gray-400 hover:text-white transition py-1">返回前台</a>
+  </div>
+
+  <!-- ========== 主内容 ========== -->
+  <main class="flex-1 px-4 md:px-8 py-6 max-w-4xl mx-auto w-full">
+
+    <!-- 面包屑 -->
+    <div class="flex items-center gap-2 text-xs text-gray-600 mb-4 flex-wrap">
+      <span>后台</span>
+      <i class="fas fa-chevron-right text-[9px]"></i>
+      <a href="时间轴.html" class="hover:text-gray-400 transition">时间轴</a>
+      <i class="fas fa-chevron-right text-[9px]"></i>
+      <span class="text-gold">新建事件</span>
+    </div>
+
+    <!-- 页面标题 -->
+    <div class="page-head">
+      <div>
+        <h1>新建事件</h1>
+        <p class="sub">
+          填写事件时间、状态、材质、标题与详情，并关联所属文物档案。带 <span class="text-yellow-400">*</span> 的字段为必填项；完成后点击右下角“保存事件”。
+        </p>
+      </div>
+    </div>
+
+    <!-- 状态提示 -->
+    <div class="editor-toolbar">
+      <div class="edit-status" id="edit-status">
+        <i class="fas fa-check-circle"></i>所有更改已保存到本地浏览器
+      </div>
+    </div>
+
+    <form id="event-form" autocomplete="off">
+
+      <!-- 01 事件时间 -->
+      <section class="form-card">
+        <h2 class="form-card-title">
+          <span class="num">01</span>
+          <i class="fas fa-calendar-alt"></i>
+          事件时间
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="form-label">年份 <span class="req">*</span></label>
+            <input type="number" id="year" class="form-input" placeholder="如 1860 / -196">
+            <p class="form-hint">关联文物后会自动带入文物年代，可手动覆盖</p>
+          </div>
+          <div>
+            <label class="form-label">精确日期（可选）</label>
+            <div class="date-picker" id="event-date-picker">
+              <div class="date-picker-trigger" id="event-date-trigger" tabindex="0" role="button" aria-haspopup="dialog"
+                aria-expanded="false">
+                <i class="fas fa-calendar-alt date-picker-icon"></i>
+                <span class="date-picker-text placeholder" id="event-date-text">选择日期（可选）</span>
+                <button type="button" class="date-picker-clear" id="event-date-clear" aria-label="清除日期"><i
+                    class="fas fa-times"></i></button>
+              </div>
+              <div class="date-picker-panel" id="event-date-panel" role="dialog" aria-label="选择日期">
+                <div class="dp-header">
+                  <button type="button" class="dp-nav" id="dp-prev" aria-label="上个月"><i
+                      class="fas fa-chevron-left"></i></button>
+                  <div class="dp-title" id="dp-title"></div>
+                  <button type="button" class="dp-nav" id="dp-next" aria-label="下个月"><i
+                      class="fas fa-chevron-right"></i></button>
+                </div>
+                <div class="dp-weekdays">
+                  <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                </div>
+                <div class="dp-days" id="dp-days"></div>
+                <div class="dp-footer">
+                  <button type="button" id="dp-today">今天</button>
+                  <button type="button" id="dp-clear">清空</button>
+                </div>
+              </div>
+            </div>
+            <input type="date" id="event-date" class="hidden">
+            <p class="form-hint">若只知道年份，可留空。</p>
+          </div>
+          <div>
+            <label class="form-label">时间显示文本（可选）</label>
+            <input type="text" id="year-label" class="form-input" placeholder="如 1860年 / 公元前196年">
+            <p class="form-hint">不填则自动根据年份生成。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 状态 -->
+      <section class="form-card">
+        <h2 class="form-card-title">
+          <span class="num">02</span>
+          <i class="fas fa-tag"></i>
+          状态
+        </h2>
+        <label class="form-label">事件归属状态 <span class="req">*</span></label>
+        <div class="flex items-center gap-3">
+          <select id="status" class="form-select" style="flex:1 1 auto; min-width:0;">
+            <option value="">请选择状态</option>
+            <option value="unclaimed">未申索</option>
+            <option value="disputed">争议中</option>
+            <option value="returned">已归国</option>
+            <option value="treaty">国际公约</option>
+          </select>
+          <span id="status-preview"
+            class="text-xs px-3 py-1 rounded-full bg-[#1a1c20] border border-[#333] text-gray-500 flex-shrink-0 whitespace-nowrap">
+            尚未选择状态
+          </span>
+        </div>
+        <p class="form-hint">关联文物后会自动带入文物状态，可在此手动覆盖；状态用于前台时间轴分类与徽章展示。</p>
+      </section>
+
+      <!-- 03 材质 -->
+      <section class="form-card">
+        <h2 class="form-card-title">
+          <span class="num">03</span>
+          <i class="fas fa-cube"></i>
+          材质
+        </h2>
+        <label class="form-label">材质 <span class="req">*</span></label>
+        <input type="text" id="material" class="form-input" placeholder="如 花岗闪长岩 / 青铜 / 绢本设色">
+        <p class="form-hint">关联文物后会自动带入文物材质，可在此手动覆盖。</p>
+      </section>
+
+      <!-- 04 标题 -->
+      <section class="form-card">
+        <h2 class="form-card-title">
+          <span class="num">04</span>
+          <i class="fas fa-heading"></i>
+          标题
+        </h2>
+        <label class="form-label">事件标题 <span class="req">*</span></label>
+        <input type="text" id="title" class="form-input" placeholder="如 英法联军焚掠圆明园 / 罗塞塔石碑发现">
+        <p class="form-hint">建议 12–30 字，简洁概括事件核心。</p>
+      </section>
+
+      <!-- 05 关联文物 -->
+      <section class="form-card">
+        <h2 class="form-card-title">
+          <span class="num">05</span>
+          <i class="fas fa-link"></i>
+          关联文物
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="form-label">选择文物档案 <span class="req">*</span></label>
+            <select id="artifact-select" class="form-select">
+              <option value="">请选择关联文物</option>
+            </select>
+            <p class="form-hint">从文物库中选择一件文物；事件详情页将据此展示“所属文物档案”。</p>
+          </div>
+          <div>
+            <label class="form-label">搜索文物档案</label>
+            <input type="text" id="artifact-search" class="form-input" placeholder="输入名称 / 类别 / 年代筛选">
+            <p class="form-hint">输入关键字实时筛选左侧下拉框中的文物。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 06 图片上传 -->
+      <section class="form-card">
+        <h2 class="form-card-title">
+          <span class="num">06</span>
+          <i class="fas fa-image"></i>
+          图片上传
+        </h2>
+        <div id="upload-container">
+          <!-- 由 JS 渲染：上传区或预览图 -->
+        </div>
+        <p class="form-hint">
+          <i class="fas fa-info-circle mr-1"></i>
+          建议使用已获授权的影像；若无法确认授权，可仅保留意象配图占位，不直接上传。
+        </p>
+      </section>
+
+      <!-- 07 事件详情 -->
+      <section class="form-card">
+        <h2 class="form-card-title">
+          <span class="num">07</span>
+          <i class="fas fa-align-left"></i>
+          事件详情
+        </h2>
+        <label class="form-label">事件详情描述 <span class="req">*</span></label>
+        <textarea id="detail" class="form-textarea" rows="6"
+          placeholder="说明事件背景、经过、涉及人物/机构与影响。尽量使用“据……记载”等中性表述，避免断言式定性。"></textarea>
+        <p class="form-hint">建议 2–4 段，包含时间、地点、参与方、结果与后续影响。</p>
+      </section>
+
+      <!-- 08 所属文物档案 -->
+      <section class="form-card">
+        <h2 class="form-card-title">
+          <span class="num">08</span>
+          <i class="fas fa-archive"></i>
+          所属文物档案
+        </h2>
+        <p class="text-xs text-gray-500 mb-3">根据“关联文物”自动显示摘要，不展开完整详情。完整档案请点击下方链接查看。</p>
+        <div id="artifact-preview" class="artifact-preview">
+          <div class="ap-empty">
+            <i class="fas fa-arrow-up mr-1"></i>请先在上方“关联文物”中选择一件文物
+          </div>
+        </div>
+      </section>
+
+    </form>
+  </main>
+
+  <!-- 右下角悬浮：保存事件 -->
+  <button type="button" class="fab" id="submit-btn">
+    <i class="fas fa-save"></i>保存事件
+  </button>
+
+  <!-- Toast -->
+
+  <!-- ========== 页脚（后台统一） ========== -->
+  <footer class="border-t border-gray-800 px-6 py-4 text-center text-xs text-gray-600 mt-auto">
+    <p>归乡 · Heritage Homeward — 后台管理系统（演示） · 新建事件不会真正写入数据库</p>
+  </footer>
+
+  <script>
+    // ---------- 文物数据（与文物库.html 同步） ----------
+    const artifacts = [
+      { id: 1, name: '圆明园十二生肖铜鸡首', category: '青铜器', era: '清乾隆', eraYear: 1759, material: '红铜', status: 'returned', imageIcon: 'fa-dragon' },
+      { id: 2, name: '圆明园十二生肖铜马首', category: '青铜器', era: '清乾隆', eraYear: 1759, material: '红铜', status: 'returned', imageIcon: 'fa-horse-head' },
+      { id: 3, name: '贝宁青铜器（女王头）', category: '雕塑石刻', era: '16-19世纪', eraYear: 1600, material: '青铜', status: 'disputed', imageIcon: 'fa-crown' },
+      { id: 4, name: '贝宁青铜器（奥巴像）', category: '雕塑石刻', era: '18世纪', eraYear: 1750, material: '青铜', status: 'disputed', imageIcon: 'fa-landmark' },
+      { id: 5, name: '罗塞塔石碑', category: '雕塑石刻', era: '公元前196年', eraYear: -196, material: '花岗闪长岩', status: 'disputed', imageIcon: 'fa-scroll' },
+      { id: 6, name: '帕特农神庙雕塑（埃尔金大理石）', category: '雕塑石刻', era: '公元前5世纪', eraYear: -440, material: '大理石', status: 'disputed', imageIcon: 'fa-gopuram' },
+      { id: 7, name: '顾恺之《女史箴图》唐摹本', category: '书画', era: '唐代摹本', eraYear: 700, material: '绢本设色', status: 'unclaimed', imageIcon: 'fa-paint-brush' },
+      { id: 8, name: '龙门石窟《帝后礼佛图》', category: '雕塑石刻', era: '北魏', eraYear: 520, material: '石灰岩浮雕', status: 'unclaimed', imageIcon: 'fa-mountain' },
+      { id: 9, name: '敦煌藏经洞经卷', category: '文献典籍', era: '唐至北宋', eraYear: 900, material: '纸本墨书', status: 'unclaimed', imageIcon: 'fa-book' },
+      { id: 10, name: '尼日利亚伊费陶俑', category: '雕塑石刻', era: '12-15世纪', eraYear: 1300, material: '陶土', status: 'disputed', imageIcon: 'fa-mask' },
+      { id: 11, name: '商代青铜鸮尊', category: '青铜器', era: '商代晚期', eraYear: -1200, material: '青铜', status: 'unclaimed', imageIcon: 'fa-feather-alt' },
+      { id: 12, name: '唐三彩骆驼载乐俑', category: '陶瓷', era: '唐代', eraYear: 750, material: '釉陶', status: 'unclaimed', imageIcon: 'fa-music' },
+      { id: 13, name: '古埃及娜芙蒂蒂半身像', category: '雕塑石刻', era: '公元前1340年', eraYear: -1340, material: '石灰岩彩绘', status: 'disputed', imageIcon: 'fa-female' },
+      { id: 14, name: '辽代木雕水月观音', category: '雕塑石刻', era: '辽代', eraYear: 1050, material: '木雕彩绘', status: 'unclaimed', imageIcon: 'fa-pray' },
+      { id: 15, name: '柬埔寨吴哥时期石雕头像', category: '雕塑石刻', era: '12世纪', eraYear: 1150, material: '砂岩', status: 'disputed', imageIcon: 'fa-ankh' }
+    ];
+
+    const statusMeta = {
+      returned: { label: '已归国', cls: 'badge-returned' },
+      disputed: { label: '争议中', cls: 'badge-disputed' },
+      unclaimed: { label: '未申索', cls: 'badge-unclaimed' },
+      treaty: { label: '国际公约', cls: 'badge-treaty' }
+    };
+
+    let uploadedImageData = null; // 当前上传图片的 dataURL
+
+    // ---------- 工具 ----------
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getUrlParam(name) {
+      return new URLSearchParams(window.location.search).get(name);
+    }
+
+    // ---------- Toast ----------
+
+    // ---------- 未保存更改提示 ----------
+    let dirty = false;
+    const editStatus = document.getElementById('edit-status');
+    function updateStatus() {
+      if (dirty) {
+        editStatus.innerHTML = '<i class="fas fa-pen"></i>有未保存的更改';
+        editStatus.classList.add('dirty');
+      } else {
+        editStatus.innerHTML = '<i class="fas fa-check-circle"></i>所有更改已保存到本地浏览器';
+        editStatus.classList.remove('dirty');
+      }
+    }
+    function markDirty() {
+      dirty = true;
+      updateStatus();
+    }
+
+    // ---------- 文物下拉框 ----------
+    function initArtifactSelect() {
+      const sel = document.getElementById('artifact-select');
+      artifacts.forEach(a => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = `${a.name}（${a.category} · ${a.era}）`;
+        opt.dataset.search = `${a.name} ${a.category} ${a.era} ${a.material || ''}`.toLowerCase();
+        sel.appendChild(opt);
+      });
+    }
+
+    function filterArtifactOptions() {
+      const kw = document.getElementById('artifact-search').value.trim().toLowerCase();
+      const sel = document.getElementById('artifact-select');
+      [...sel.options].forEach(opt => {
+        if (!opt.value) return;
+        opt.hidden = kw ? !(opt.dataset.search || '').includes(kw) : false;
+      });
+    }
+
+    // ---------- 状态预览 ----------
+    function updateStatusPreview() {
+      const val = document.getElementById('status').value;
+      const el = document.getElementById('status-preview');
+      if (!val) {
+        el.textContent = '尚未选择状态';
+        el.className = 'text-xs px-3 py-1 rounded-full bg-[#1a1c20] border border-[#333] text-gray-500 flex-shrink-0 whitespace-nowrap';
+        return;
+      }
+      const m = statusMeta[val];
+      el.textContent = m.label;
+      el.className = 'text-xs px-3 py-1 rounded-full ' + m.cls + ' flex-shrink-0 whitespace-nowrap';
+    }
+
+    // ---------- 所属文物档案预览 ----------
+    function updateArtifactPreview() {
+      const sel = document.getElementById('artifact-select');
+      const preview = document.getElementById('artifact-preview');
+
+      const id = parseInt(sel.value);
+      const artifact = artifacts.find(a => a.id === id);
+
+      if (!artifact) {
+        preview.innerHTML = `
+          <div class="ap-empty">
+            <i class="fas fa-arrow-up mr-1"></i>请先在上方“关联文物”中选择一件文物
+          </div>
+        `;
+        return;
+      }
+
+      const sm = statusMeta[artifact.status] || statusMeta.unclaimed;
+
+      preview.innerHTML = `
+        <div class="ap-head">
+          <div class="ap-icon"><i class="fas ${artifact.imageIcon || 'fa-landmark'}"></i></div>
+          <div class="min-w-0">
+            <div class="ap-name">${escapeHtml(artifact.name)}</div>
+            <div class="ap-meta">
+              ${escapeHtml(artifact.era)} · ${escapeHtml(artifact.category)} · ${escapeHtml(artifact.material || '')}
+              <span class="ml-2 text-[11px] px-2 py-0.5 rounded-full ${sm.cls}">${sm.label}</span>
+            </div>
+          </div>
+        </div>
+        <div class="ap-actions">
+          <a href="文物详情.html?id=${artifact.id}"><i class="fas fa-info-circle"></i>完整档案</a>
+          <a href="流失地图.html"><i class="fas fa-globe-asia"></i>流失地图</a>
+        </div>
+      `;
+
+      // 同步事件时间（文物年代）
+      document.getElementById('year').value = artifact.eraYear != null ? artifact.eraYear : '';
+      document.getElementById('year-label').value = '';
+
+      // 同步状态
+      document.getElementById('status').value = artifact.status || '';
+      updateStatusPreview();
+
+      // 同步材质
+      document.getElementById('material').value = artifact.material || '';
+    }
+
+    // ---------- 图片上传 ----------
+    function renderUploadArea() {
+      const container = document.getElementById('upload-container');
+      if (uploadedImageData) {
+        container.innerHTML = `
+          <div class="upload-preview">
+            <img src="${uploadedImageData}" alt="事件图片预览">
+            <button type="button" class="remove-btn" id="remove-image" title="移除图片">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        `;
+        document.getElementById('remove-image').addEventListener('click', () => {
+          uploadedImageData = null;
+          renderUploadArea();
+          markDirty();
+        });
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="upload-area" id="upload-area">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <p class="text-sm text-gray-400">点击选择图片，或拖拽图片到此处</p>
+          <p class="text-xs text-gray-600 mt-1">支持 JPG / PNG / WebP，建议 16:9 或 4:3</p>
+          <input type="file" id="file-input" accept="image/*" class="hidden">
+        </div>
+      `;
+
+      const area = document.getElementById('upload-area');
+      const input = document.getElementById('file-input');
+
+      area.addEventListener('click', () => input.click());
+      area.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        area.classList.add('dragover');
+      });
+      area.addEventListener('dragleave', () => area.classList.remove('dragover'));
+      area.addEventListener('drop', (e) => {
+        e.preventDefault();
+        area.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+      input.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFile(e.target.files[0]);
+        }
+      });
+    }
+
+    function handleFile(file) {
+      if (!file.type.startsWith('image/')) {
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        uploadedImageData = e.target.result;
+        renderUploadArea();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // ---------- 收集数据 ----------
+    function collectFormData() {
+      const sel = document.getElementById('artifact-select');
+      const artifact = artifacts.find(a => a.id === parseInt(sel.value)) || null;
+
+      return {
+        year: document.getElementById('year').value.trim(),
+        date: document.getElementById('event-date').value,
+        yearLabel: document.getElementById('year-label').value.trim(),
+        status: document.getElementById('status').value,
+        material: document.getElementById('material').value.trim(),
+        title: document.getElementById('title').value.trim(),
+        artifactId: artifact ? artifact.id : null,
+        artifactName: artifact ? artifact.name : null,
+        image: uploadedImageData,
+        detail: document.getElementById('detail').value.trim()
+      };
+    }
+
+    // ---------- 提交 ----------
+    document.getElementById('submit-btn').addEventListener('click', () => {
+      const data = collectFormData();
+
+      if (!data.year) {
+        document.getElementById('year').focus();
+        return;
+      }
+      if (!data.status) {
+        document.getElementById('status').focus();
+        return;
+      }
+      if (!data.material) {
+        document.getElementById('material').focus();
+        return;
+      }
+      if (!data.title) {
+        document.getElementById('title').focus();
+        return;
+      }
+      if (!data.artifactId) {
+        document.getElementById('artifact-select').focus();
+        return;
+      }
+      if (!data.detail) {
+        document.getElementById('detail').focus();
+        return;
+      }
+
+      // 自动生成年份显示文本
+      if (!data.yearLabel) {
+        const y = parseInt(data.year);
+        data.yearLabel = y < 0 ? `公元前${Math.abs(y)}年` : `${y}年`;
+      }
+
+      console.log('新建事件数据：', data);
+      dirty = false;
+      updateStatus();
+    });
+
+    // ---------- 精确日期选择器 ----------
+    function initDatePicker() {
+      const picker = document.getElementById('event-date-picker');
+      const trigger = document.getElementById('event-date-trigger');
+      const text = document.getElementById('event-date-text');
+      const panel = document.getElementById('event-date-panel');
+      const hidden = document.getElementById('event-date');
+      const title = document.getElementById('dp-title');
+      const days = document.getElementById('dp-days');
+      const clearBtn = document.getElementById('event-date-clear');
+
+      const today = new Date();
+      let viewYear = today.getFullYear();
+      let viewMonth = today.getMonth();
+      let selected = hidden.value || '';
+
+      const pad = n => String(n).padStart(2, '0');
+      const toISO = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+
+      function positionPanel() {
+        const rect = trigger.getBoundingClientRect();
+        const ph = panel.offsetHeight || 300;
+        const pw = Math.max(rect.width, 250);
+        panel.style.width = pw + 'px';
+        let top = rect.bottom + 6;
+        if (top + ph > window.innerHeight - 8) {
+          top = Math.max(8, rect.top - ph - 6);
+        }
+        panel.style.top = top + 'px';
+        panel.style.left = Math.min(rect.left, window.innerWidth - pw - 8) + 'px';
+      }
+
+      function render() {
+        title.textContent = `${viewYear}年 ${pad(viewMonth + 1)}月`;
+        days.innerHTML = '';
+        const firstDay = new Date(viewYear, viewMonth, 1).getDay();
+        const start = new Date(viewYear, viewMonth, 1 - firstDay);
+        const todayISO = toISO(today.getFullYear(), today.getMonth(), today.getDate());
+        for (let i = 0; i < 42; i++) {
+          const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+          const iso = toISO(d.getFullYear(), d.getMonth(), d.getDate());
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dp-day';
+          btn.textContent = d.getDate();
+          if (d.getMonth() !== viewMonth) btn.classList.add('other-month');
+          if (iso === todayISO) btn.classList.add('today');
+          if (iso === selected) btn.classList.add('selected');
+          btn.addEventListener('click', () => {
+            setSelected(iso);
+            close();
+          });
+          days.appendChild(btn);
+        }
+      }
+
+      function setSelected(iso) {
+        selected = iso;
+        hidden.value = iso;
+        hidden.dispatchEvent(new Event('change', { bubbles: true }));
+        if (iso) {
+          const [y, m, d] = iso.split('-').map(Number);
+          text.textContent = `${y}年${pad(m)}月${pad(d)}日`;
+          text.classList.remove('placeholder');
+          picker.classList.add('has-value');
+        } else {
+          text.textContent = '选择日期（可选）';
+          text.classList.add('placeholder');
+          picker.classList.remove('has-value');
+        }
+        render();
+      }
+
+      function open() {
+        if (selected) {
+          const [y, m] = selected.split('-').map(Number);
+          viewYear = y;
+          viewMonth = m - 1;
+        }
+        render();
+        picker.classList.add('open');
+        trigger.setAttribute('aria-expanded', 'true');
+        positionPanel();
+      }
+
+      function close() {
+        picker.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+
+      trigger.addEventListener('click', (e) => {
+        if (e.target.closest('.date-picker-clear')) return;
+        picker.classList.contains('open') ? close() : open();
+      });
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          picker.classList.contains('open') ? close() : open();
+        } else if (e.key === 'Escape') {
+          close();
+        }
+      });
+      clearBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setSelected('');
+      });
+      document.getElementById('dp-prev').addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+        render();
+      });
+      document.getElementById('dp-next').addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+        render();
+      });
+      document.getElementById('dp-today').addEventListener('click', () => {
+        setSelected(toISO(today.getFullYear(), today.getMonth(), today.getDate()));
+        close();
+      });
+      document.getElementById('dp-clear').addEventListener('click', () => {
+        setSelected('');
+        close();
+      });
+      document.addEventListener('click', (e) => {
+        if (!picker.contains(e.target)) close();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') close();
+      });
+      window.addEventListener('scroll', () => {
+        if (picker.classList.contains('open')) positionPanel();
+      }, true);
+      window.addEventListener('resize', () => {
+        if (picker.classList.contains('open')) positionPanel();
+      });
+
+      setSelected(selected);
+    }
+
+    function autoGrowTextarea(el) {
+      if (!el || el.tagName !== 'TEXTAREA') return;
+      el.style.height = 'auto';
+      const borders = el.offsetHeight - el.clientHeight;
+      el.style.height = (el.scrollHeight + borders) + 'px';
+    }
+
+    function autoGrowAll() {
+      document.querySelectorAll('textarea.form-textarea').forEach(autoGrowTextarea);
+    }
+
+    // ---------- 初始化 ----------
+    document.addEventListener('DOMContentLoaded', () => {
+      initDatePicker();
+      initArtifactSelect();
+      renderUploadArea();
+      updateStatusPreview();
+      updateArtifactPreview();
+
+      // 状态选择
+      document.getElementById('status').addEventListener('change', updateStatusPreview);
+
+      // 关联文物
+      document.getElementById('artifact-select').addEventListener('change', updateArtifactPreview);
+      document.getElementById('artifact-search').addEventListener('input', filterArtifactOptions);
+
+      // 从 URL 预选文物
+      const preArtifact = getUrlParam('artifact');
+      if (preArtifact) {
+        const sel = document.getElementById('artifact-select');
+        if ([...sel.options].some(o => o.value === preArtifact)) {
+          sel.value = preArtifact;
+          updateArtifactPreview();
+        }
+      }
+
+      // 从 URL 预选状态
+      const preStatus = getUrlParam('status');
+      if (preStatus && statusMeta[preStatus]) {
+        document.getElementById('status').value = preStatus;
+        updateStatusPreview();
+      }
+
+      // 从 URL 预选年份
+      const preYear = getUrlParam('year');
+      if (preYear) {
+        document.getElementById('year').value = preYear;
+      }
+
+      // 移动端菜单
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const menu = document.getElementById('mobile-menu');
+      if (menuBtn && menu) {
+        menuBtn.addEventListener('click', () => menu.classList.toggle('hidden'));
+      }
+
+      autoGrowAll();
+      new MutationObserver(autoGrowAll).observe(document.getElementById('event-form'), { childList: true, subtree: true });
+
+      // 输入监听（初始化完成后注册，避免日期选择器初始化误报未保存）
+      document.addEventListener('input', e => {
+        if (e.target.tagName === 'TEXTAREA') autoGrowTextarea(e.target);
+        markDirty();
+      });
+      document.addEventListener('change', markDirty);
+    });
+  </script>
+</body>
+
+</html>

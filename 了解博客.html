@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>了解博客编辑 · 后台 · 归乡 Heritage Homeward</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Inter:wght@400;600&display=swap');
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Serif SC', serif;
+      background-color: #0b0d0f;
+      color: #e5e3db;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+
+    html {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .serif {
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    .text-gold {
+      color: #b8963c;
+    }
+
+    .bg-gold {
+      background-color: #b8963c;
+    }
+
+    .border-gold {
+      border-color: #b8963c;
+    }
+
+    .hover-gold:hover {
+      color: #b8963c;
+    }
+
+    /* 页面标题 */
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .page-head h1 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin: 0 0 0.25rem;
+      color: #e5e3db;
+    }
+
+    .page-head .sub {
+      font-size: 0.8rem;
+      color: #6b6560;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* 工具栏 */
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.7rem 0.95rem;
+      background: #111317;
+      border: 1px solid #1e2025;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .edit-status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: #6b6560;
+      line-height: 1.5;
+    }
+
+    .edit-status.dirty {
+      color: #d4af37;
+      font-weight: 600;
+    }
+
+    .edit-status.dirty::before {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d4af37;
+      box-shadow: 0 0 8px rgba(212, 175, 55, 0.8);
+      animation: pulse 1.5s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.4;
+      }
+    }
+
+    /* 表单卡片 */
+    .form-card {
+      background: #111317;
+      border: 1px solid #1e2025;
+      border-radius: 14px;
+      padding: 1.5rem 1.7rem;
+      margin-bottom: 1.25rem;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 3px;
+      height: 100%;
+      background: linear-gradient(180deg, #b8963c 0%, rgba(184, 150, 60, 0.12) 100%);
+    }
+
+    .form-card:hover {
+      border-color: #2a2d33;
+      box-shadow: 0 0 24px rgba(184, 150, 60, 0.08);
+    }
+
+    .form-card-title {
+      display: flex;
+      align-items: baseline;
+      gap: 0.7rem;
+      font-family: 'Noto Serif SC', serif;
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: #f7e7c8;
+      letter-spacing: 1px;
+      margin-bottom: 1rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 1px solid #2a2a2a;
+    }
+
+    .form-card-title .num {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #b8963c;
+      letter-spacing: 1px;
+      flex-shrink: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .form-card-title i {
+      color: #b8963c;
+      font-size: 0.95rem;
+    }
+
+    /* 表单元素 */
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      color: #9a9484;
+      margin-bottom: 0.35rem;
+      letter-spacing: 0.4px;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      background: #1a1c20;
+      border: 1px solid #333;
+      color: #e5e3db;
+      border-radius: 8px;
+      padding: 0.52rem 0.7rem;
+      font-size: 0.83rem;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: #b8963c;
+      box-shadow: 0 0 0 3px rgba(184, 150, 60, 0.08);
+    }
+
+    .form-input::placeholder,
+    .form-textarea::placeholder {
+      color: #5a5750;
+    }
+
+    .form-textarea {
+      resize: none;
+      overflow: hidden;
+      box-sizing: border-box;
+      min-height: 70px;
+      line-height: 1.7;
+    }
+
+    /* 隐藏默认滚动条（仍可滚动） */
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%239a9484' d='M6 8L2 4h8z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      padding-right: 1.8rem;
+    }
+
+    .form-hint {
+      font-size: 0.72rem;
+      color: #6b6560;
+      margin-top: 0.4rem;
+      line-height: 1.55;
+    }
+
+    /* 子区块 */
+    .sub-block {
+      padding: 0.95rem;
+      border: 1px solid #1e2025;
+      border-radius: 10px;
+      background: #0f1114;
+      margin-bottom: 0.85rem;
+    }
+
+    .sub-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .sub-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .sub-head h3 {
+      font-family: 'Noto Serif SC', serif;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #e5e3db;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin: 0;
+      letter-spacing: 0.4px;
+    }
+
+    .sub-head h3 i {
+      color: #b8963c;
+      font-size: 0.8rem;
+    }
+
+    /* 列表行 */
+    .list-row {
+      background: #16191e;
+      border: 1px solid #1e2025;
+      border-radius: 10px;
+      padding: 0.7rem;
+      margin-bottom: 0.55rem;
+      display: flex;
+      gap: 0.55rem;
+      align-items: center;
+      transition: border-color 0.2s;
+    }
+
+    .list-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .list-row:hover {
+      border-color: #2a2d33;
+    }
+
+    .row-fields {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .row-field {
+      flex: 1 1 130px;
+      min-width: 0;
+    }
+
+    .mini-label {
+      display: block;
+      font-size: 0.66rem;
+      color: #9a9484;
+      margin-bottom: 0.22rem;
+      letter-spacing: 0.3px;
+    }
+
+    .list-row .form-input,
+    .list-row .form-select {
+      padding: 0.38rem 0.5rem;
+      font-size: 0.76rem;
+    }
+
+    .list-row .form-textarea {
+      padding: 0.42rem 0.55rem;
+      font-size: 0.76rem;
+      min-height: 54px;
+    }
+
+    /* 图标输入 */
+    .icon-input {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .icon-preview {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border: 1px solid #333;
+      border-radius: 8px;
+      background: #1a1c20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b8963c;
+      font-size: 0.85rem;
+    }
+
+    /* 小按钮 */
+    .btn-mini {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      height: 34px;
+      padding: 0 0.6rem;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: transparent;
+      color: #9a9484;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+
+    .btn-mini:hover {
+      border-color: #b8963c;
+      color: #d4af37;
+    }
+
+    .btn-mini.danger:hover {
+      border-color: #eb5757;
+      color: #eb5757;
+      background: rgba(235, 87, 87, 0.08);
+    }
+
+    /* 补偿上方 label 高度，使按钮居中于输入框而非整块字段（四个列表统一） */
+    .list-row .btn-mini {
+      margin-top: 1rem;
+    }
+
+    /* 添加按钮 */
+    .add-node-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.76rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 2rem;
+      border: 1px dashed #3a3832;
+      color: #9a9484;
+      background: transparent;
+      transition: all 0.2s;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .add-node-btn:hover {
+      border-color: #b8963c;
+      color: #d4af37;
+      background: rgba(184, 150, 60, 0.06);
+    }
+
+    .empty-list {
+      text-align: center;
+      padding: 1.1rem;
+      color: #6b6560;
+      font-size: 0.78rem;
+      border: 1px dashed #2a2a2a;
+      border-radius: 10px;
+    }
+
+    /* 右下角保存 */
+    .fab {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 60;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #b8963c;
+      color: #0b0d0f;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.8rem 1.4rem;
+      border-radius: 2rem;
+      border: none;
+      cursor: pointer;
+      transition: all 0.25s;
+      white-space: nowrap;
+    }
+
+    .fab:hover {
+      background: #d4af37;
+      transform: translateY(-1px);
+    }
+
+    .fab:active {
+      transform: translateY(0);
+    }
+
+
+    @media (max-width: 640px) {
+      main {
+        padding: 0.9rem 0.6rem 3rem;
+      }
+
+      .page-head {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .page-head h1 {
+        font-size: 1.35rem;
+      }
+
+      .form-card {
+        padding: 1.15rem 1rem;
+      }
+
+      .list-row {
+        flex-wrap: wrap;
+      }
+
+      .list-row .btn-mini {
+        width: 100%;
+        margin-top: 0;
+      }
+
+      .fab {
+        bottom: 1rem;
+        right: 1rem;
+        padding: 0.7rem 1.1rem;
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ========== 顶部导航（后台统一：文物库 → 时间轴 → 数据库 → 关于） ========== -->
+  <header
+    class="border-b border-gray-800 px-4 md:px-6 py-3 flex justify-between items-center bg-[#0b0d0f] z-30 sticky top-0 flex-shrink-0">
+    <div class="flex items-center space-x-3">
+      <a href="index.html" class="text-lg md:text-xl serif text-gold hover:opacity-80 transition">
+        <i class="fas fa-archway mr-2"></i>归乡 · 后台
+      </a>
+      <span class="hidden sm:inline text-xs text-gray-600 border border-gray-800 rounded-full px-2 py-0.5">了解博客编辑</span>
+    </div>
+    <nav class="hidden md:flex items-center space-x-5 text-sm text-gray-400">
+      <a href="index.html" class="hover:text-white transition">档案库</a>
+      <a href="时间轴.html" class="hover:text-white transition">时间轴</a>
+      <a href="数据库.html" class="hover:text-white transition">数据库</a>
+      <a href="#" class="text-gold font-semibold border-b border-gold pb-1">关于</a>
+      <a href="index.html"
+        class="text-xs border border-gray-700 rounded-full px-3 py-1 hover:border-gold hover:text-gold transition">
+        <i class="fas fa-arrow-up-right-from-square mr-1 text-[10px]"></i>返回前台
+      </a>
+    </nav>
+    <button class="md:hidden text-gray-400 hover:text-white text-lg" id="mobile-menu-btn" aria-label="菜单">
+      <i class="fas fa-bars"></i>
+    </button>
+  </header>
+
+  <div class="md:hidden bg-[#0b0d0f] border-b border-gray-800 px-6 py-3 space-y-2 hidden flex-shrink-0"
+    id="mobile-menu">
+    <a href="index.html" class="block text-sm text-gray-400 hover:text-white transition py-1">档案库</a>
+    <a href="时间轴.html" class="block text-sm text-gray-400 hover:text-white transition py-1">时间轴</a>
+    <a href="数据库.html" class="block text-sm text-gray-400 hover:text-white transition py-1">数据库</a>
+    <a href="#" class="block text-sm text-gold font-semibold py-1">关于</a>
+    <a href="index.html" class="block text-sm text-gray-400 hover:text-white transition py-1">返回前台</a>
+  </div>
+
+  <!-- ========== 主内容 ========== -->
+  <main id="editor-root" class="flex-1 px-4 md:px-8 py-6 max-w-4xl mx-auto w-full pb-24">
+
+    <!-- 面包屑 -->
+    <div class="flex items-center gap-2 text-xs text-gray-600 mb-4 flex-wrap">
+      <span>后台</span>
+      <i class="fas fa-chevron-right text-[9px]"></i>
+      <a href="关于.html" class="hover:text-gray-400 transition">关于</a>
+      <i class="fas fa-chevron-right text-[9px]"></i>
+      <span class="text-gold">了解博客</span>
+    </div>
+
+    <div class="page-head">
+      <div>
+        <h1>了解博客</h1>
+        <p class="sub">
+          按模块编辑“了解博客”页面：博客愿景、数据规模、原则、参与方式、核心引述与法律声明。
+        </p>
+      </div>
+    </div>
+
+    <div class="editor-toolbar">
+      <div class="edit-status" id="edit-status">
+        <i class="fas fa-check-circle"></i>所有更改已保存到本地浏览器
+      </div>
+    </div>
+
+    <div id="form-panel"></div>
+
+  </main>
+
+  <!-- 右下角悬浮保存 -->
+  <button type="button" class="fab" id="save-fab">
+    <i class="fas fa-save"></i>保存文档
+  </button>
+
+
+  <footer class="border-t border-gray-800 px-6 py-4 text-center text-xs text-gray-600 mt-auto">
+    <p>归乡 · Heritage Homeward — 后台管理系统（演示） · 保存到本地浏览器，不会写入服务器</p>
+  </footer>
+
+  <script>
+    // ========================================================
+    // 默认数据（与 了解博客.html 同步）
+    // ========================================================
+    const DEFAULT_DATA = {
+      hero: {
+        icon: 'fas fa-scroll',
+        titlePrefix: '我们的',
+        titleAccent: '博客',
+        tagline: '归乡 · Heritage Homeward — 记录世界流失文物，以开放数据铭记文明伤痕，用事实连接过去与未来。'
+      },
+      vision: {
+        icon: 'fas fa-bullseye',
+        title: '博客愿景',
+        quoteLine: '以开放数据铭记文明伤痕，用事实连接过去与未来。',
+        body: '我们致力于建设一个<strong>社区驱动的非营利知识库</strong>，系统性地记录、整理并公开世界范围内因战争、殖民掠夺、非法盗运等原因而流失的文物信息。我们相信，<em>透明的数据</em>是文化反思与正义回归的基石。',
+        attribution: '—— 归乡 · Heritage Homeward 项目宣言'
+      },
+      scale: {
+        icon: 'fas fa-database',
+        title: '当前数据规模',
+        intro: '截至最新统计，我们的开放数据库已收录以下规模的文物与事件记录。每一项数字背后，都是一段需要被铭记的历史。',
+        items: [
+          { value: '1,286', label: '已收录文物' },
+          { value: '3,402', label: '流转事件' },
+          { value: '879', label: '关联机构' },
+          { value: '47', label: '原属国家' }
+        ]
+      },
+      principles: {
+        icon: 'fas fa-balance-scale',
+        title: '我们坚守的原则',
+        items: [
+          {
+            icon: 'fas fa-check-circle',
+            title: '基于事实，尊重多元记忆',
+            desc: '所有数据均来自可追溯的公开文献、学术研究及文博机构记录。我们呈现多方视角，尊重不同文化对历史叙事的理解，不以单一立场裁定历史。'
+          },
+          {
+            icon: 'fas fa-lock-open',
+            title: '完全开源，数据透明',
+            desc: '项目代码与数据结构完全开源。任何人都可以查阅、审核我们的数据来源，提出修正，或基于我们的数据构建新的知识工具。透明是信任的前提。'
+          },
+          {
+            icon: 'fas fa-users',
+            title: '社区驱动，非营利运作',
+            desc: '我们不代表任何政府或文博机构立场。项目由志愿者、学者、历史爱好者共同维护，所有贡献均遵循 CC BY-SA 4.0 许可协议发布，确保知识的公共属性。'
+          },
+          {
+            icon: 'fas fa-globe-asia',
+            title: '连接过去与未来',
+            desc: '我们不仅记录流失，也追踪归还。通过时间轴、地图可视化和文物条目，我们希望帮助公众理解文物流动的完整脉络，并为未来的文化对话提供事实基础。'
+          }
+        ]
+      },
+      involvement: {
+        icon: 'fas fa-hand-holding-heart',
+        title: '你如何参与',
+        intro: '无论你是文博学者、历史爱好者，还是关心文化血脉的普通人，都可以成为这条归家路上的一盏灯。',
+        items: [
+          {
+            icon: 'fas fa-file-alt',
+            title: '贡献文献',
+            desc: '提供学术论文、档案记录、新闻报道等来源，帮助我们完善文物条目的引用链。'
+          },
+          {
+            icon: 'fas fa-plus-circle',
+            title: '提交文物条目',
+            desc: '发现尚未收录的流失文物？提交详细信息，经社区审阅后即可加入公开数据库。'
+          },
+          {
+            icon: 'fas fa-clipboard-check',
+            title: '审阅信息',
+            desc: '协助核实数据准确性，标注存疑条目，确保知识库的严谨与可信。'
+          },
+          {
+            icon: 'fas fa-share-alt',
+            title: '传播与倡导',
+            desc: '分享我们的地图与故事，让更多人关注流失文物问题，推动公共讨论与文化反思。'
+          }
+        ]
+      },
+      highlightQuote: {
+        line1: '你也是这条归家路上的一盏灯。',
+        line2: '每一份文献、每一次审阅、每一次分享，都在为文化记忆的复原与正义的追寻贡献力量。'
+      },
+      nature: {
+        icon: 'fas fa-info-circle',
+        title: '项目性质与法律声明',
+        barItems: [
+          {
+            icon: 'fas fa-building',
+            text: '本网站为<strong>社区驱动的非营利知识库</strong>，不代表任何政府或文博机构立场。',
+            linkText: '',
+            linkHref: ''
+          },
+          {
+            icon: 'fab fa-creative-commons',
+            text: '内容以 <strong>CC BY-SA 4.0</strong> 许可发布',
+            linkText: '',
+            linkHref: ''
+          },
+          {
+            icon: 'fas fa-gavel',
+            text: '',
+            linkText: '法律声明',
+            linkHref: '法律声明.html'
+          },
+          {
+            icon: 'fas fa-envelope',
+            text: '',
+            linkText: '联络我们',
+            linkHref: '联络我们.html'
+          }
+        ],
+        footnote: '我们尊重所有文化与国家的历史叙述。本网站内容仅供教育与研究目的，不构成任何法律主张或政治声明。'
+      }
+    };
+
+    const STORAGE_KEY = 'heritage_homeward_edit_blog';
+    let state = deepClone(DEFAULT_DATA);
+    let dirty = false;
+
+    const root = document.getElementById('editor-root');
+    const formPanel = document.getElementById('form-panel');
+    const editStatus = document.getElementById('edit-status');
+
+    // ========================================================
+    // 工具函数
+    // ========================================================
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function escAttr(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function getByPath(obj, path) {
+      return path.split('.').reduce((cur, key) => {
+        if (cur == null) return undefined;
+        return Array.isArray(cur) ? cur[Number(key)] : cur[key];
+      }, obj);
+    }
+
+    function setByPath(obj, path, value) {
+      const parts = path.split('.');
+      let cur = obj;
+      for (let i = 0; i < parts.length - 1; i++) {
+        const key = parts[i];
+        cur = Array.isArray(cur) ? cur[Number(key)] : cur[key];
+      }
+      const last = parts[parts.length - 1];
+      if (Array.isArray(cur)) cur[Number(last)] = value;
+      else cur[last] = value;
+    }
+
+
+    function markDirty() {
+      dirty = true;
+      updateStatus();
+    }
+
+    function updateStatus() {
+      if (dirty) {
+        editStatus.innerHTML = '<i class="fas fa-pen"></i>有未保存的更改';
+        editStatus.classList.add('dirty');
+      } else {
+        editStatus.innerHTML = '<i class="fas fa-check-circle"></i>所有更改已保存到本地浏览器';
+        editStatus.classList.remove('dirty');
+      }
+    }
+
+    // ========================================================
+    // 默认新增项
+    // ========================================================
+    function defaultItemFor(path) {
+      const map = {
+        'scale.items': { value: '0', label: '新统计项' },
+        'principles.items': { icon: 'fas fa-star', title: '新原则', desc: '请填写原则说明。' },
+        'involvement.items': { icon: 'fas fa-hands-helping', title: '新参与方式', desc: '请填写参与方式说明。' },
+        'nature.barItems': { icon: 'fas fa-link', text: '新条目文本', linkText: '', linkHref: '' }
+      };
+      return map[path] !== undefined ? map[path] : '';
+    }
+
+    // ========================================================
+    // 面板 HTML
+    // ========================================================
+    function panelHTML() {
+      const d = state;
+      return `
+        <!-- 01 页面头部 -->
+        <section class="form-card">
+          <h2 class="form-card-title"><span class="num">01</span><i class="fas fa-heading"></i>页面头部</h2>
+          <div class="row-fields">
+            <div class="row-field" style="flex:0 1 160px">
+              <label class="form-label">顶部圆形图标 class</label>
+              <div class="icon-input">
+                <span class="icon-preview" data-icon-preview="hero.icon"><i class="${escAttr(d.hero.icon)}"></i></span>
+                <input class="form-input" data-bind="hero.icon" data-icon-for="hero.icon" value="${escAttr(d.hero.icon)}" placeholder="fas fa-scroll">
+              </div>
+            </div>
+            <div class="row-field" style="flex:1 1 140px">
+              <label class="form-label">主标题前缀</label>
+              <input class="form-input" data-bind="hero.titlePrefix" value="${escAttr(d.hero.titlePrefix)}">
+            </div>
+            <div class="row-field" style="flex:1 1 140px">
+              <label class="form-label">主标题强调词</label>
+              <input class="form-input" data-bind="hero.titleAccent" value="${escAttr(d.hero.titleAccent)}">
+            </div>
+          </div>
+          <div style="margin-top:.75rem;">
+            <label class="form-label">副标题 / 标语</label>
+            <textarea class="form-textarea" rows="2" data-bind="hero.tagline">${escHtml(d.hero.tagline)}</textarea>
+          </div>
+        </section>
+
+        <!-- 02 博客愿景 -->
+        <section class="form-card">
+          <h2 class="form-card-title"><span class="num">02</span><i class="fas fa-bullseye"></i>博客愿景</h2>
+          <div class="row-fields">
+            <div class="row-field" style="flex:0 1 160px">
+              <label class="form-label">区块图标</label>
+              <div class="icon-input">
+                <span class="icon-preview" data-icon-preview="vision.icon"><i class="${escAttr(d.vision.icon)}"></i></span>
+                <input class="form-input" data-bind="vision.icon" data-icon-for="vision.icon" value="${escAttr(d.vision.icon)}" placeholder="fas fa-bullseye">
+              </div>
+            </div>
+            <div class="row-field" style="flex:1 1 180px">
+              <label class="form-label">区块标题</label>
+              <input class="form-input" data-bind="vision.title" value="${escAttr(d.vision.title)}">
+            </div>
+          </div>
+          <div style="margin-top:.75rem;">
+            <label class="form-label">愿景主引述（斜体强调句）</label>
+            <input class="form-input" data-bind="vision.quoteLine" value="${escAttr(d.vision.quoteLine)}">
+          </div>
+          <div style="margin-top:.75rem;">
+            <label class="form-label">愿景正文（支持 &lt;strong&gt; 与 &lt;em&gt; 标签）</label>
+            <textarea class="form-textarea" rows="4" data-bind="vision.body">${escHtml(d.vision.body)}</textarea>
+          </div>
+          <div style="margin-top:.75rem;">
+            <label class="form-label">署名</label>
+            <input class="form-input" data-bind="vision.attribution" value="${escAttr(d.vision.attribution)}">
+          </div>
+        </section>
+
+        <!-- 03 当前数据规模 -->
+        <section class="form-card">
+          <h2 class="form-card-title"><span class="num">03</span><i class="fas fa-database"></i>当前数据规模</h2>
+          <div class="row-fields">
+            <div class="row-field" style="flex:0 1 160px">
+              <label class="form-label">区块图标</label>
+              <div class="icon-input">
+                <span class="icon-preview" data-icon-preview="scale.icon"><i class="${escAttr(d.scale.icon)}"></i></span>
+                <input class="form-input" data-bind="scale.icon" data-icon-for="scale.icon" value="${escAttr(d.scale.icon)}" placeholder="fas fa-database">
+              </div>
+            </div>
+            <div class="row-field" style="flex:1 1 180px">
+              <label class="form-label">区块标题</label>
+              <input class="form-input" data-bind="scale.title" value="${escAttr(d.scale.title)}">
+            </div>
+          </div>
+          <div style="margin-top:.75rem;">
+            <label class="form-label">引导说明</label>
+            <textarea class="form-textarea" rows="2" data-bind="scale.intro">${escHtml(d.scale.intro)}</textarea>
+          </div>
+          <div class="sub-head" style="margin-top:.9rem;">
+            <h3><i class="fas fa-calculator"></i> 统计卡片</h3>
+            <button type="button" class="add-node-btn" data-add="scale.items"><i class="fas fa-plus"></i>添加统计项</button>
+          </div>
+          <div data-list="scale.items"></div>
+        </section>
+
+        <!-- 04 我们坚守的原则 -->
+        <section class="form-card">
+          <h2 class="form-card-title"><span class="num">04</span><i class="fas fa-balance-scale"></i>我们坚守的原则</h2>
+          <div class="row-fields">
+            <div class="row-field" style="flex:0 1 160px">
+              <label class="form-label">区块图标</label>
+              <div class="icon-input">
+                <span class="icon-preview" data-icon-preview="principles.icon"><i class="${escAttr(d.principles.icon)}"></i></span>
+                <input class="form-input" data-bind="principles.icon" data-icon-for="principles.icon" value="${escAttr(d.principles.icon)}" placeholder="fas fa-balance-scale">
+              </div>
+            </div>
+            <div class="row-field" style="flex:1 1 180px">
+              <label class="form-label">区块标题</label>
+              <input class="form-input" data-bind="principles.title" value="${escAttr(d.principles.title)}">
+            </div>
+          </div>
+          <div class="sub-head" style="margin-top:.9rem;">
+            <h3><i class="fas fa-list-ul"></i> 原则列表</h3>
+            <button type="button" class="add-node-btn" data-add="principles.items"><i class="fas fa-plus"></i>添加原则</button>
+          </div>
+          <div data-list="principles.items"></div>
+        </section>
+
+        <!-- 05 你如何参与 -->
+        <section class="form-card">
+          <h2 class="form-card-title"><span class="num">05</span><i class="fas fa-hand-holding-heart"></i>你如何参与</h2>
+          <div class="row-fields">
+            <div class="row-field" style="flex:0 1 160px">
+              <label class="form-label">区块图标</label>
+              <div class="icon-input">
+                <span class="icon-preview" data-icon-preview="involvement.icon"><i class="${escAttr(d.involvement.icon)}"></i></span>
+                <input class="form-input" data-bind="involvement.icon" data-icon-for="involvement.icon" value="${escAttr(d.involvement.icon)}" placeholder="fas fa-hand-holding-heart">
+              </div>
+            </div>
+            <div class="row-field" style="flex:1 1 180px">
+              <label class="form-label">区块标题</label>
+              <input class="form-input" data-bind="involvement.title" value="${escAttr(d.involvement.title)}">
+            </div>
+          </div>
+          <div style="margin-top:.75rem;">
+            <label class="form-label">引导说明</label>
+            <textarea class="form-textarea" rows="2" data-bind="involvement.intro">${escHtml(d.involvement.intro)}</textarea>
+          </div>
+          <div class="sub-head" style="margin-top:.9rem;">
+            <h3><i class="fas fa-th-large"></i> 参与方式卡片</h3>
+            <button type="button" class="add-node-btn" data-add="involvement.items"><i class="fas fa-plus"></i>添加参与方式</button>
+          </div>
+          <div data-list="involvement.items"></div>
+        </section>
+
+        <!-- 06 核心引述 -->
+        <section class="form-card">
+          <h2 class="form-card-title"><span class="num">06</span><i class="fas fa-quote-left"></i>核心引述</h2>
+          <div>
+            <label class="form-label">高亮首行</label>
+            <input class="form-input" data-bind="highlightQuote.line1" value="${escAttr(d.highlightQuote.line1)}">
+          </div>
+          <div style="margin-top:.75rem;">
+            <label class="form-label">第二行说明</label>
+            <textarea class="form-textarea" rows="2" data-bind="highlightQuote.line2">${escHtml(d.highlightQuote.line2)}</textarea>
+          </div>
+        </section>
+
+        <!-- 07 项目性质与法律声明 -->
+        <section class="form-card">
+          <h2 class="form-card-title"><span class="num">07</span><i class="fas fa-info-circle"></i>项目性质与法律声明</h2>
+          <div class="row-fields">
+            <div class="row-field" style="flex:0 1 160px">
+              <label class="form-label">区块图标</label>
+              <div class="icon-input">
+                <span class="icon-preview" data-icon-preview="nature.icon"><i class="${escAttr(d.nature.icon)}"></i></span>
+                <input class="form-input" data-bind="nature.icon" data-icon-for="nature.icon" value="${escAttr(d.nature.icon)}" placeholder="fas fa-info-circle">
+              </div>
+            </div>
+            <div class="row-field" style="flex:1 1 180px">
+              <label class="form-label">区块标题</label>
+              <input class="form-input" data-bind="nature.title" value="${escAttr(d.nature.title)}">
+            </div>
+          </div>
+
+          <div class="sub-head" style="margin-top:.9rem;">
+            <h3><i class="fas fa-bars-staggered"></i> 许可信息条条目</h3>
+            <button type="button" class="add-node-btn" data-add="nature.barItems"><i class="fas fa-plus"></i>添加条目</button>
+          </div>
+          <div data-list="nature.barItems"></div>
+
+          <div style="margin-top:.85rem;">
+            <label class="form-label">底部说明</label>
+            <textarea class="form-textarea" rows="2" data-bind="nature.footnote">${escHtml(d.nature.footnote)}</textarea>
+          </div>
+        </section>
+      `;
+    }
+
+    // ========================================================
+    // 动态列表渲染
+    // ========================================================
+    function iconFieldHTML(path, index, value) {
+      return `
+        <div class="row-field" style="flex:1 1 170px">
+          <label class="mini-label">图标 class</label>
+          <div class="icon-input">
+            <span class="icon-preview" data-icon-preview="${path}.${index}.icon"><i class="${escAttr(value)}"></i></span>
+            <input class="form-input" data-bind="${path}.${index}.icon" data-icon-for="${path}.${index}.icon" value="${escAttr(value)}" placeholder="fas fa-link">
+          </div>
+        </div>
+      `;
+    }
+
+    function renderScaleItems() {
+      const path = 'scale.items';
+      const arr = state.scale.items;
+      const el = document.querySelector('[data-list="' + path + '"]');
+      if (!el) return;
+      if (!arr.length) {
+        el.innerHTML = '<div class="empty-list">暂无统计项，点击上方“添加统计项”。</div>';
+        return;
+      }
+      el.innerHTML = arr.map((item, i) => `
+        <div class="list-row">
+          <div class="row-fields">
+            <div class="row-field" style="flex:0 1 100px">
+              <label class="mini-label">数值</label>
+              <input class="form-input" data-bind="${path}.${i}.value" value="${escAttr(item.value)}">
+            </div>
+            <div class="row-field" style="flex:2 1 180px">
+              <label class="mini-label">说明标签</label>
+              <input class="form-input" data-bind="${path}.${i}.label" value="${escAttr(item.label)}">
+            </div>
+          </div>
+          <button type="button" class="btn-mini danger" data-remove="${path}" data-index="${i}">
+            <i class="fas fa-trash"></i>移除
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderPrinciples() {
+      const path = 'principles.items';
+      const arr = state.principles.items;
+      const el = document.querySelector('[data-list="' + path + '"]');
+      if (!el) return;
+      if (!arr.length) {
+        el.innerHTML = '<div class="empty-list">暂无原则，点击上方“添加原则”。</div>';
+        return;
+      }
+      el.innerHTML = arr.map((item, i) => `
+        <div class="list-row">
+          <div class="row-fields">
+            ${iconFieldHTML(path, i, item.icon)}
+            <div class="row-field" style="flex:1 1 160px">
+              <label class="mini-label">原则标题</label>
+              <input class="form-input" data-bind="${path}.${i}.title" value="${escAttr(item.title)}">
+            </div>
+            <div class="row-field" style="flex:2 1 220px">
+              <label class="mini-label">原则说明</label>
+              <input class="form-input" data-bind="${path}.${i}.desc" value="${escAttr(item.desc)}">
+            </div>
+          </div>
+          <button type="button" class="btn-mini danger" data-remove="${path}" data-index="${i}">
+            <i class="fas fa-trash"></i>移除
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderInvolvement() {
+      const path = 'involvement.items';
+      const arr = state.involvement.items;
+      const el = document.querySelector('[data-list="' + path + '"]');
+      if (!el) return;
+      if (!arr.length) {
+        el.innerHTML = '<div class="empty-list">暂无参与方式，点击上方“添加参与方式”。</div>';
+        return;
+      }
+      el.innerHTML = arr.map((item, i) => `
+        <div class="list-row">
+          <div class="row-fields">
+            ${iconFieldHTML(path, i, item.icon)}
+            <div class="row-field" style="flex:1 1 160px">
+              <label class="mini-label">标题</label>
+              <input class="form-input" data-bind="${path}.${i}.title" value="${escAttr(item.title)}">
+            </div>
+            <div class="row-field" style="flex:2 1 220px">
+              <label class="mini-label">描述</label>
+              <input class="form-input" data-bind="${path}.${i}.desc" value="${escAttr(item.desc)}">
+            </div>
+          </div>
+          <button type="button" class="btn-mini danger" data-remove="${path}" data-index="${i}">
+            <i class="fas fa-trash"></i>移除
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function renderNatureBars() {
+      const path = 'nature.barItems';
+      const arr = state.nature.barItems;
+      const el = document.querySelector('[data-list="' + path + '"]');
+      if (!el) return;
+      if (!arr.length) {
+        el.innerHTML = '<div class="empty-list">暂无条目，点击上方“添加条目”。</div>';
+        return;
+      }
+      el.innerHTML = arr.map((item, i) => `
+        <div class="list-row">
+          <div class="row-fields">
+            ${iconFieldHTML(path, i, item.icon)}
+            <div class="row-field" style="flex:1 1 180px">
+              <label class="mini-label">文本（可含 strong）</label>
+              <input class="form-input" data-bind="${path}.${i}.text" value="${escAttr(item.text)}">
+            </div>
+            <div class="row-field" style="flex:0 1 120px">
+              <label class="mini-label">链接文案（可选）</label>
+              <input class="form-input" data-bind="${path}.${i}.linkText" value="${escAttr(item.linkText)}">
+            </div>
+            <div class="row-field" style="flex:1 1 160px">
+              <label class="mini-label">链接地址（可选）</label>
+              <input class="form-input" data-bind="${path}.${i}.linkHref" value="${escAttr(item.linkHref)}" placeholder="法律声明.html">
+            </div>
+          </div>
+          <button type="button" class="btn-mini danger" data-remove="${path}" data-index="${i}">
+            <i class="fas fa-trash"></i>移除
+          </button>
+        </div>
+      `).join('');
+    }
+
+    const rendererMap = {
+      'scale.items': renderScaleItems,
+      'principles.items': renderPrinciples,
+      'involvement.items': renderInvolvement,
+      'nature.barItems': renderNatureBars
+    };
+
+    function renderAllLists() {
+      Object.keys(rendererMap).forEach(k => rendererMap[k]());
+    }
+
+    function autoGrowTextarea(el) {
+      if (!el || el.tagName !== 'TEXTAREA') return;
+      el.style.height = 'auto';
+      const borders = el.offsetHeight - el.clientHeight;
+      el.style.height = (el.scrollHeight + borders) + 'px';
+    }
+
+    function autoGrowAll() {
+      root.querySelectorAll('textarea.form-textarea').forEach(autoGrowTextarea);
+    }
+
+    function renderForm() {
+      formPanel.innerHTML = panelHTML();
+      renderAllLists();
+    }
+
+    // ========================================================
+    // 持久化
+    // ========================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && typeof saved === 'object') {
+          state = Object.assign(deepClone(DEFAULT_DATA), saved);
+        }
+      } catch (e) {
+        // 忽略损坏数据
+      }
+    }
+
+    function saveAll() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        dirty = false;
+        updateStatus();
+      } catch (e) {
+      }
+    }
+
+    // ========================================================
+    // 事件委托
+    // ========================================================
+    function handleInput(e) {
+      const el = e.target;
+      if (!el.matches('[data-bind]')) return;
+
+      const path = el.dataset.bind;
+      const value = el.value;
+      setByPath(state, path, value);
+      markDirty();
+
+      if (el.tagName === 'TEXTAREA') autoGrowTextarea(el);
+
+      if (el.dataset.iconFor) {
+        const preview = document.querySelector('[data-icon-preview="' + el.dataset.iconFor + '"] i');
+        if (preview) preview.className = value.trim() || 'fas fa-link';
+      }
+    }
+
+    root.addEventListener('input', handleInput);
+    root.addEventListener('change', handleInput);
+
+    root.addEventListener('click', e => {
+      const addBtn = e.target.closest('[data-add]');
+      if (addBtn) {
+        const path = addBtn.dataset.add;
+        const arr = getByPath(state, path);
+        if (!Array.isArray(arr)) return;
+        arr.push(defaultItemFor(path));
+        if (rendererMap[path]) rendererMap[path]();
+        markDirty();
+        return;
+      }
+
+      const remBtn = e.target.closest('[data-remove]');
+      if (remBtn) {
+        const path = remBtn.dataset.remove;
+        const idx = Number(remBtn.dataset.index);
+        const arr = getByPath(state, path);
+        if (!Array.isArray(arr)) return;
+        arr.splice(idx, 1);
+        if (rendererMap[path]) rendererMap[path]();
+        markDirty();
+      }
+    });
+
+    document.getElementById('save-fab').addEventListener('click', saveAll);
+
+    // 移动端菜单
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    }
+
+    // ========================================================
+    // 初始化
+    // ========================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderForm();
+      autoGrowAll();
+      new MutationObserver(autoGrowAll).observe(formPanel, { childList: true, subtree: true });
+      updateStatus();
+    });
+  </script>
+</body>
+
+</html>

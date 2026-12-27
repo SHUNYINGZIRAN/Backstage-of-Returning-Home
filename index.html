@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文物库管理 · 后台 · 归乡 Heritage Homeward</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Inter:wght@400;600&display=swap');
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      overflow-y: scroll;
+      scrollbar-gutter: stable;
+    }
+
+    body {
+      font-family: 'Inter', 'Noto Serif SC', serif;
+      background-color: #0b0d0f;
+      color: #e5e3db;
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      overflow-y: scroll;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+
+    html {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .serif {
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    .text-gold {
+      color: #b8963c;
+    }
+
+    /* 页面副标题：与 1.html 一致，与标题拉开层次 */
+    .page-subtitle {
+      font-size: 0.82rem;
+      color: #6b6560;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .bg-gold {
+      background-color: #b8963c;
+    }
+
+    .border-gold {
+      border-color: #b8963c;
+    }
+
+    .hover-gold:hover {
+      color: #b8963c;
+    }
+
+    /* 状态徽章 */
+    .badge-returned {
+      background: #1e3a2fcc;
+      color: #6fcf97;
+      border: 1px solid #2a5a3e;
+    }
+
+    .badge-disputed {
+      background: #3d3a1acc;
+      color: #f2c94c;
+      border: 1px solid #5a5428;
+    }
+
+    .badge-unclaimed {
+      background: #3a1e1ecc;
+      color: #eb5757;
+      border: 1px solid #5a2a2a;
+    }
+
+    .badge-pending {
+      background: #1a2a3acc;
+      color: #6fb1f2;
+      border: 1px solid #2a4a6a;
+    }
+
+    /* 统计卡片 */
+    .stat-card {
+      background: #111317;
+      border: 1px solid #1e2025;
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .stat-card:hover {
+      border-color: #b8963c44;
+      box-shadow: 0 0 20px rgba(184, 150, 60, 0.08);
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #b8963c;
+      line-height: 1;
+      font-family: 'Noto Serif SC', serif;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: #7a756b;
+      margin-top: 0.45rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* 分类容器 */
+    .category-card {
+      background: #111317;
+      border: 1px solid #1e2025;
+      border-radius: 14px;
+      overflow: hidden;
+      transition: border-color 0.25s, box-shadow 0.25s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .category-card:hover {
+      border-color: #b8963c44;
+      box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.5);
+    }
+
+    .cat-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(184, 150, 60, 0.1);
+      border: 1px solid rgba(184, 150, 60, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b8963c;
+      font-size: 1.05rem;
+      flex-shrink: 0;
+    }
+
+    /* 条目行 */
+    .cat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 1rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      text-decoration: none;
+      color: inherit;
+      transition: background 0.15s;
+    }
+
+    .cat-item:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .cat-item .name {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #e5e3db;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cat-item .meta {
+      font-size: 0.72rem;
+      color: #6b6560;
+      margin-top: 0.15rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* 新建按钮 */
+    .cat-new-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-size: 0.78rem;
+      padding: 0.45rem 0.9rem;
+      border-radius: 2rem;
+      border: 1px dashed #3a3832;
+      color: #9a9484;
+      text-decoration: none;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .cat-new-btn:hover {
+      border-color: #b8963c;
+      color: #d4af37;
+      background: rgba(184, 150, 60, 0.06);
+    }
+
+    /* 搜索框 */
+    .search-input {
+      background: #1a1c20;
+      border: 1px solid #333;
+      color: #e5e3db;
+      transition: all 0.25s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #b8963c;
+      box-shadow: 0 0 0 3px rgba(184, 150, 60, 0.08);
+    }
+
+    .search-input::placeholder {
+      color: #666;
+    }
+
+    /* 筛选按钮 */
+    .filter-btn {
+      transition: all 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .filter-btn:hover {
+      border-color: #b8963c;
+      color: #e5e3db;
+    }
+
+    .filter-btn.active-filter {
+      background-color: #b8963c;
+      color: #0b0d0f;
+      border-color: #b8963c;
+      font-weight: 600;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeUp 0.45s ease forwards;
+    }
+
+    /* 档案管理浮层 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 5, 7, 0.78);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .archive-panel {
+      width: 100%;
+      max-width: 760px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      background: #111317;
+      border: 1px solid #2a2c33;
+      border-radius: 16px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+      transform: translateY(16px) scale(0.985);
+      transition: transform 0.25s ease;
+      overflow: hidden;
+    }
+
+    .modal-backdrop.open .archive-panel {
+      transform: translateY(0) scale(1);
+    }
+
+    .arch-input,
+    .arch-select {
+      background: #1a1c20;
+      border: 1px solid #333;
+      color: #e5e3db;
+      border-radius: 8px;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.78rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      min-width: 0;
+    }
+
+    .arch-input:focus,
+    .arch-select:focus {
+      border-color: #b8963c;
+      box-shadow: 0 0 0 3px rgba(184, 150, 60, 0.1);
+    }
+
+    .arch-input::placeholder {
+      color: #666;
+    }
+
+    .arch-btn {
+      background: #b8963c;
+      color: #0b0d0f;
+      border: 1px solid #b8963c;
+      border-radius: 999px;
+      padding: 0.45rem 1rem;
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .arch-btn:hover {
+      opacity: 0.88;
+    }
+
+    .arch-btn-ghost {
+      background: transparent;
+      color: #9a9484;
+      border: 1px solid #3a3832;
+      border-radius: 999px;
+      padding: 0.45rem 1rem;
+      font-size: 0.76rem;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .arch-btn-ghost:hover {
+      border-color: #b8963c;
+      color: #d4af37;
+    }
+
+    .arch-icon-btn {
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      border: 1px solid #2a2c33;
+      background: #17191d;
+      color: #8a857b;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .arch-icon-btn:hover:not(:disabled) {
+      border-color: #b8963c;
+      color: #d4af37;
+    }
+
+    .arch-icon-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .arch-icon-btn.arch-danger:hover {
+      border-color: #eb5757;
+      color: #eb5757;
+    }
+
+    .arch-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: #15171b;
+      border: 1px solid #23252b;
+      border-radius: 10px;
+      padding: 0.6rem 0.8rem;
+      transition: border-color 0.18s, opacity 0.18s;
+    }
+
+    .arch-row:hover {
+      border-color: #b8963c55;
+    }
+
+    .arch-row.arch-dragging {
+      opacity: 0.45;
+      border-style: dashed;
+    }
+
+    .drag-handle {
+      cursor: grab;
+      user-select: none;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
+    /* 档案管理浮层内列表：隐藏滚动条但保留滚动 */
+    .archive-scroll {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .archive-scroll::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+  </style>
+</head>
+
+<body class="flex flex-col min-h-screen">
+
+  <!-- ========== 顶部导航（后台） ========== -->
+  <header
+    class="border-b border-gray-800 px-4 md:px-6 py-3 flex justify-between items-center bg-[#0b0d0f] z-30 sticky top-0">
+    <div class="flex items-center space-x-3">
+      <a href="index.html" class="text-lg md:text-xl serif text-gold hover:opacity-80 transition">
+        <i class="fas fa-archway mr-2"></i>归乡 · 后台
+      </a>
+      <span class="hidden sm:inline text-xs text-gray-600 border border-gray-800 rounded-full px-2 py-0.5">文物库管理</span>
+    </div>
+    <nav class="hidden md:flex items-center space-x-5 text-sm text-gray-400">
+      <a href="#" class="text-gold font-semibold border-b border-gold pb-1">档案库</a>
+      <a href="时间轴.html" class="hover:text-white transition">时间轴</a>
+      <a href="数据库.html" class="hover:text-white transition">数据库</a>
+      <a href="关于.html" class="hover:text-white transition">关于</a>
+      <a href="index.html"
+        class="text-xs border border-gray-700 rounded-full px-3 py-1 hover:border-gold hover:text-gold transition">
+        <i class="fas fa-arrow-up-right-from-square mr-1 text-[10px]"></i>返回前台
+      </a>
+    </nav>
+    <button class="md:hidden text-gray-400 hover:text-white text-lg" id="mobile-menu-btn" aria-label="菜单">
+      <i class="fas fa-bars"></i>
+    </button>
+  </header>
+
+  <!-- 移动端菜单 -->
+  <div class="md:hidden bg-[#0b0d0f] border-b border-gray-800 px-6 py-3 space-y-2 hidden" id="mobile-menu">
+    <a href="#" class="block text-sm text-gold font-semibold py-1">档案库</a>
+    <a href="时间轴.html" class="block text-sm text-gray-400 hover:text-white transition py-1">时间轴</a>
+    <a href="数据库.html" class="block text-sm text-gray-400 hover:text-white transition py-1">数据库</a>
+    <a href="关于.html" class="block text-sm text-gray-400 hover:text-white transition py-1">关于</a>
+    <a href="index.html" class="block text-sm text-gray-400 hover:text-white transition py-1">返回前台</a>
+  </div>
+
+  <!-- ========== 主内容 ========== -->
+  <main class="flex-1 px-4 md:px-8 py-6 max-w-7xl mx-auto w-full">
+
+    <!-- 页面标题 -->
+    <div class="mb-5">
+      <div class="flex items-center gap-2 text-xs text-gray-600 mb-4 flex-wrap">
+        <span>后台</span>
+        <i class="fas fa-chevron-right text-[9px]"></i>
+        <span class="text-gold">档案库</span>
+        <span id="category-crumb" class="hidden"><i class="fas fa-chevron-right text-[9px] mx-1"></i><span
+            class="text-gold"></span></span>
+      </div>
+      <h1 class="text-2xl md:text-3xl serif font-bold mb-1">
+        <i class="fas fa-landmark text-gold mr-3"></i>文物管理
+      </h1>
+      <p class="page-subtitle">按类别管理流失文物档案。点击条目进入详情页；每个类别容器均可新建档案。</p>
+    </div>
+
+    <!-- 统计汇总 -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">馆藏文物</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-returned" style="color:#6fcf97;">0</div>
+        <div class="stat-label">已归国</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-disputed" style="color:#f2c94c;">0</div>
+        <div class="stat-label">争议中</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-unclaimed" style="color:#eb5757;">0</div>
+        <div class="stat-label">未申索</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-pending" style="color:#6fb1f2;">0</div>
+        <div class="stat-label">待审阅</div>
+      </div>
+    </div>
+
+    <!-- 工具栏 -->
+    <div class="flex flex-col lg:flex-row lg:items-center gap-3 mb-6">
+      <!-- 搜索框 -->
+      <div class="relative flex-1 max-w-md">
+        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm"></i>
+        <input type="text" id="search-input" class="search-input w-full pl-9 pr-9 py-2.5 rounded-lg text-sm"
+          placeholder="搜索文物名称、原属地或现藏地...">
+        <button id="clear-search"
+          class="absolute right-2 top-1/2 -translate-y-1/2 text-gray-500 hover:text-white hidden" aria-label="清除搜索">
+          <i class="fas fa-times-circle"></i>
+        </button>
+      </div>
+
+      <!-- 状态筛选 -->
+      <div class="flex flex-wrap gap-2" id="status-filters">
+        <button
+          class="filter-btn active-filter px-3 py-1.5 text-xs rounded-full border border-gray-700 text-gray-300 transition"
+          data-filter="all">全部</button>
+        <button class="filter-btn px-3 py-1.5 text-xs rounded-full border border-gray-700 text-gray-300 transition"
+          data-filter="returned">已归国</button>
+        <button class="filter-btn px-3 py-1.5 text-xs rounded-full border border-gray-700 text-gray-300 transition"
+          data-filter="disputed">争议中</button>
+        <button class="filter-btn px-3 py-1.5 text-xs rounded-full border border-gray-700 text-gray-300 transition"
+          data-filter="unclaimed">未申索</button>
+      </div>
+
+      <!-- 右侧动作 -->
+      <div class="flex items-center gap-2 lg:ml-auto">
+        <a href="后台-文物库.html" id="show-all-link"
+          class="hidden text-xs text-gray-400 border border-gray-700 rounded-full px-3 py-1.5 hover:border-gold hover:text-gold transition">
+          <i class="fas fa-layer-group mr-1"></i>显示全部类别
+        </a>
+        <button type="button" id="manage-archives-btn"
+          class="inline-flex items-center gap-1.5 bg-gold text-black text-xs font-semibold rounded-full px-4 py-2 hover:opacity-90 transition">
+          <i class="fas fa-cogs"></i>档案管理
+        </button>
+      </div>
+    </div>
+
+    <!-- 分类容器网格 -->
+    <div id="category-containers" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+
+  </main>
+
+  <!-- ========== 档案管理浮层 ========== -->
+  <div id="archive-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="archive-panel" role="dialog" aria-modal="true" aria-labelledby="archive-modal-title">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-white/5">
+        <h2 id="archive-modal-title" class="serif text-lg font-bold text-[#f7e7c8]">
+          <i class="fas fa-folder-open text-gold mr-2"></i>档案管理
+        </h2>
+        <button id="archive-close" class="arch-icon-btn" aria-label="关闭浮层">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="px-5 py-4 border-b border-white/5">
+        <p class="text-xs text-gray-500 mb-3">
+          管理文物分类容器：新建分类、编辑名称与简介、上下移动或拖动排序、移除不再需要的分类。
+        </p>
+        <form id="archive-form" class="flex flex-wrap items-end gap-2">
+          <div class="flex-1 min-w-[120px]">
+            <label class="block text-[11px] text-gray-500 mb-1" for="archive-name">分类名称</label>
+            <input id="archive-name" class="arch-input w-full" placeholder="如：青铜器" maxlength="20" />
+          </div>
+          <div class="flex-[1.6] min-w-[160px]">
+            <label class="block text-[11px] text-gray-500 mb-1" for="archive-desc">简介</label>
+            <input id="archive-desc" class="arch-input w-full" placeholder="如：商周至清代青铜礼器、乐器与构件" maxlength="80" />
+          </div>
+          <div class="w-[110px]">
+            <label class="block text-[11px] text-gray-500 mb-1" for="archive-icon">图标</label>
+            <select id="archive-icon" class="arch-select w-full"></select>
+          </div>
+          <button type="submit" class="arch-btn">
+            <i class="fas fa-plus mr-1"></i>新建
+          </button>
+        </form>
+        <p id="archive-form-msg" class="text-xs mt-2 h-4"></p>
+      </div>
+
+      <div class="px-5 py-3 overflow-y-auto flex-1 archive-scroll">
+        <div id="archive-list" class="space-y-2"></div>
+      </div>
+
+      <div class="px-5 py-3 border-t border-white/5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <span id="archive-count" class="text-xs text-gray-600"></span>
+          <button id="archive-reset" class="text-xs text-gray-500 hover:text-gold transition">恢复默认</button>
+        </div>
+        <button id="archive-done" class="arch-btn">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 页脚（后台） ========== -->
+  <footer class="border-t border-gray-800 px-6 py-4 text-center text-xs text-gray-600 mt-auto">
+    <p>归乡 · Heritage Homeward — 后台管理系统（演示） · 数据与前台文物库同步</p>
+  </footer>
+
+  <script>
+    // ---------- 分类定义 ----------
+    let categories = [
+      { key: '青铜器', icon: 'fa-dragon', desc: '商周至清代青铜礼器、乐器与构件' },
+      { key: '书画', icon: 'fa-paint-brush', desc: '绢本、纸本绘画与书法作品' },
+      { key: '雕塑石刻', icon: 'fa-landmark', desc: '石雕、木雕、青铜造像与浮雕' },
+      { key: '陶瓷', icon: 'fa-mug-hot', desc: '陶器、瓷器与釉陶' },
+      { key: '文献典籍', icon: 'fa-book', desc: '写本、刻本、经卷与档案' },
+      { key: '金银器', icon: 'fa-ring', desc: '金银饰品、器皿与工艺品' }
+    ];
+
+    // ---------- 文物数据（与前台文物库同步） ----------
+    const artifacts = [
+      { id: 1, name: '圆明园十二生肖铜鸡首', category: '青铜器', era: '清乾隆', status: 'returned', originName: '中国 北京 圆明园', currentName: '中国 北京 保利艺术博物馆', updatedAt: '2026-05-06', reviewed: true },
+      { id: 2, name: '圆明园十二生肖铜马首', category: '青铜器', era: '清乾隆', status: 'returned', originName: '中国 北京 圆明园', currentName: '中国 北京 国家博物馆', updatedAt: '2026-04-28', reviewed: true },
+      { id: 3, name: '贝宁青铜器（女王头）', category: '雕塑石刻', era: '16-19世纪', status: 'disputed', originName: '尼日利亚 贝宁城', currentName: '英国 伦敦 大英博物馆', updatedAt: '2026-05-04', reviewed: true },
+      { id: 4, name: '贝宁青铜器（奥巴像）', category: '雕塑石刻', era: '18世纪', status: 'disputed', originName: '尼日利亚 贝宁城', currentName: '德国 柏林 民族学博物馆', updatedAt: '2026-04-22', reviewed: true },
+      { id: 5, name: '罗塞塔石碑', category: '雕塑石刻', era: '公元前196年', status: 'disputed', originName: '埃及 拉希德', currentName: '英国 伦敦 大英博物馆', updatedAt: '2026-04-18', reviewed: true },
+      { id: 6, name: '帕特农神庙雕塑（埃尔金大理石）', category: '雕塑石刻', era: '公元前5世纪', status: 'disputed', originName: '希腊 雅典 帕特农神庙', currentName: '英国 伦敦 大英博物馆', updatedAt: '2026-04-15', reviewed: true },
+      { id: 7, name: '顾恺之《女史箴图》唐摹本', category: '书画', era: '唐代摹本', status: 'unclaimed', originName: '中国 北京 清宫', currentName: '英国 伦敦 大英博物馆', updatedAt: '2026-05-01', reviewed: true },
+      { id: 8, name: '龙门石窟《帝后礼佛图》', category: '雕塑石刻', era: '北魏', status: 'unclaimed', originName: '中国 河南 洛阳 龙门石窟', currentName: '美国 纽约 大都会艺术博物馆', updatedAt: '2026-04-12', reviewed: true },
+      { id: 9, name: '敦煌藏经洞经卷', category: '文献典籍', era: '唐至北宋', status: 'unclaimed', originName: '中国 甘肃 敦煌莫高窟', currentName: '英国 伦敦 大英图书馆', updatedAt: '2026-04-20', reviewed: true },
+      { id: 10, name: '尼日利亚伊费陶俑', category: '雕塑石刻', era: '12-15世纪', status: 'disputed', originName: '尼日利亚 伊费', currentName: '德国 柏林', updatedAt: '2026-04-10', reviewed: true },
+      { id: 11, name: '商代青铜鸮尊', category: '青铜器', era: '商代晚期', status: 'unclaimed', originName: '中国 河南 安阳', currentName: '英国 伦敦 大英博物馆', updatedAt: '2026-04-08', reviewed: true },
+      { id: 12, name: '唐三彩骆驼载乐俑', category: '陶瓷', era: '唐代', status: 'unclaimed', originName: '中国 陕西 西安', currentName: '美国 纽约 大都会艺术博物馆', updatedAt: '2026-05-02', reviewed: false },
+      { id: 13, name: '古埃及娜芙蒂蒂半身像', category: '雕塑石刻', era: '公元前1340年', status: 'disputed', originName: '埃及 阿玛纳', currentName: '德国 柏林 新博物馆', updatedAt: '2026-04-05', reviewed: true },
+      { id: 14, name: '辽代木雕水月观音', category: '雕塑石刻', era: '辽代', status: 'unclaimed', originName: '中国 北京 房山', currentName: '英国 伦敦 大英博物馆', updatedAt: '2026-04-02', reviewed: true },
+      { id: 15, name: '柬埔寨吴哥时期石雕头像', category: '雕塑石刻', era: '12世纪', status: 'disputed', originName: '柬埔寨 吴哥窟', currentName: '法国 巴黎 吉美博物馆', updatedAt: '2026-05-05', reviewed: false }
+    ];
+
+    const statusMeta = {
+      returned: { label: '已归国', cls: 'badge-returned' },
+      disputed: { label: '争议中', cls: 'badge-disputed' },
+      unclaimed: { label: '未申索', cls: 'badge-unclaimed' }
+    };
+
+    let searchTerm = '';
+    let statusFilter = 'all';
+
+    // ---------- 工具函数 ----------
+    function getUrlParam(name) {
+      return new URLSearchParams(window.location.search).get(name);
+    }
+
+    function getFilteredByCategory(catKey) {
+      return artifacts
+        .filter(a => a.category === catKey)
+        .filter(a => statusFilter === 'all' || a.status === statusFilter)
+        .filter(a => {
+          if (!searchTerm.trim()) return true;
+          const t = searchTerm.trim().toLowerCase();
+          return (
+            a.name.toLowerCase().includes(t) ||
+            a.originName.toLowerCase().includes(t) ||
+            a.currentName.toLowerCase().includes(t) ||
+            (a.era && a.era.toLowerCase().includes(t))
+          );
+        })
+        .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
+    }
+
+    // ---------- 统计 ----------
+    function renderStats() {
+      document.getElementById('stat-total').textContent = artifacts.length;
+      document.getElementById('stat-returned').textContent = artifacts.filter(a => a.status === 'returned').length;
+      document.getElementById('stat-disputed').textContent = artifacts.filter(a => a.status === 'disputed').length;
+      document.getElementById('stat-unclaimed').textContent = artifacts.filter(a => a.status === 'unclaimed').length;
+      document.getElementById('stat-pending').textContent = artifacts.filter(a => a.reviewed === false).length;
+    }
+
+    // ---------- 分类容器渲染 ----------
+    function renderContainers() {
+      const wrap = document.getElementById('category-containers');
+      const urlCat = getUrlParam('category');
+      const activeCat = urlCat && categories.some(c => c.key === urlCat) ? urlCat : null;
+      const catsToRender = activeCat ? categories.filter(c => c.key === activeCat) : categories;
+
+      // 面包屑与“显示全部类别”链接
+      const crumbWrap = document.getElementById('category-crumb');
+      if (activeCat) {
+        crumbWrap.classList.remove('hidden');
+        crumbWrap.querySelector('span.text-gold').textContent = activeCat;
+        document.getElementById('show-all-link').classList.remove('hidden');
+      } else {
+        crumbWrap.classList.add('hidden');
+        document.getElementById('show-all-link').classList.add('hidden');
+      }
+
+      wrap.innerHTML = '';
+
+      catsToRender.forEach(cat => {
+        const allInCat = artifacts.filter(a => a.category === cat.key);
+        const filtered = getFilteredByCategory(cat.key);
+        const shown = filtered.slice(0, 3);
+        const total = allInCat.length;
+        const returned = allInCat.filter(a => a.status === 'returned').length;
+        const disputed = allInCat.filter(a => a.status === 'disputed').length;
+        const unclaimed = allInCat.filter(a => a.status === 'unclaimed').length;
+
+        const card = document.createElement('div');
+        card.className = 'category-card animate-fade-in';
+
+        // 条目列表 HTML
+        let listHtml = '';
+        if (filtered.length === 0) {
+          listHtml = `
+            <div class="px-4 py-6 text-center border-t border-white/5">
+              <i class="fas fa-folder-open text-2xl text-gray-700 mb-2"></i>
+              <p class="text-xs text-gray-500">${total === 0 ? '该类别暂无文物档案，点击下方新建。' : '没有符合当前搜索/筛选条件的条目。'}</p>
+            </div>
+          `;
+        } else {
+          listHtml = shown.map(a => {
+            const sm = statusMeta[a.status] || statusMeta.unclaimed;
+            const pending = a.reviewed === false
+              ? '<span class="badge-pending text-[10px] px-1.5 py-0.5 rounded-full ml-1.5">待审阅</span>'
+              : '';
+            return `
+              <a href="后台-文物详情.html?id=${a.id}" class="cat-item">
+                <div class="min-w-0">
+                  <div class="flex items-center">
+                    <span class="name">${a.name}</span>
+                    ${pending}
+                  </div>
+                  <div class="meta">${a.era} · ${a.originName} → ${a.currentName}</div>
+                </div>
+                <span class="text-[11px] px-2 py-0.5 rounded-full flex-shrink-0 ${sm.cls}">${sm.label}</span>
+              </a>
+            `;
+          }).join('');
+        }
+
+        // 底部：查看全部 + 新建
+        const matchInfo = (searchTerm.trim() || statusFilter !== 'all')
+          ? `匹配 ${filtered.length} 条 / 共 ${total} 条`
+          : `共 ${total} 条`;
+
+        card.innerHTML = `
+          <div class="p-4 pb-3 flex items-start gap-3">
+            <div class="cat-icon"><i class="fas ${cat.icon}"></i></div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-base serif font-bold text-[#f7e7c8]">${cat.key}</h2>
+              </div>
+              <p class="text-xs text-gray-500 mt-0.5">${cat.desc}</p>
+            </div>
+          </div>
+
+          <div class="px-4 pb-2 flex flex-wrap gap-1.5 text-[11px]">
+            <span class="text-gray-500">状态分布：</span>
+            <span class="text-[#6fcf97]">已归国 ${returned}</span>
+            <span class="text-gray-700">·</span>
+            <span class="text-[#f2c94c]">争议中 ${disputed}</span>
+            <span class="text-gray-700">·</span>
+            <span class="text-[#eb5757]">未申索 ${unclaimed}</span>
+          </div>
+
+          <div class="flex-1">
+            ${listHtml}
+          </div>
+
+          <div class="p-3 border-t border-white/5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <a href="查看全部.html"
+              class="text-xs text-gold hover:underline">
+              ${matchInfo} · 查看全部 →
+            </a>
+            <a href="添加档案.html" class="cat-new-btn">
+              <i class="fas fa-plus text-[10px]"></i>新建${cat.key}档案
+            </a>
+          </div>
+        `;
+
+        wrap.appendChild(card);
+      });
+    }
+
+    // ---------- 事件绑定 ----------
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search');
+
+    searchInput.addEventListener('input', function (e) {
+      searchTerm = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', searchTerm === '');
+      renderContainers();
+    });
+
+    clearSearchBtn.addEventListener('click', function () {
+      searchInput.value = '';
+      searchTerm = '';
+      clearSearchBtn.classList.add('hidden');
+      renderContainers();
+      searchInput.focus();
+    });
+
+    document.querySelectorAll('#status-filters .filter-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('#status-filters .filter-btn').forEach(b => b.classList.remove('active-filter'));
+        this.classList.add('active-filter');
+        statusFilter = this.dataset.filter;
+        renderContainers();
+      });
+    });
+
+    // 移动端菜单
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileMenuBtn && mobileMenu) {
+      mobileMenuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    }
+
+    // ---------- 档案管理浮层 ----------
+    const ARCHIVE_STORAGE_KEY = 'heritage_categories';
+    const defaultCategories = categories.map(c => ({ ...c }));
+    const iconChoices = [
+      { v: 'fa-dragon', label: '青铜器' },
+      { v: 'fa-paint-brush', label: '书画' },
+      { v: 'fa-landmark', label: '雕塑石刻' },
+      { v: 'fa-mug-hot', label: '陶瓷' },
+      { v: 'fa-book', label: '文献典籍' },
+      { v: 'fa-ring', label: '金银器' },
+      { v: 'fa-gem', label: '珍宝' },
+      { v: 'fa-scroll', label: '卷轴' },
+      { v: 'fa-mask', label: '面具' },
+      { v: 'fa-cube', label: '其他' }
+    ];
+
+    let editingIndex = -1;
+    let dragIndex = -1;
+
+    const archiveModal = document.getElementById('archive-modal');
+    const archiveList = document.getElementById('archive-list');
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function iconOptionHtml(current) {
+      return iconChoices
+        .map(o => `<option value="${o.v}" ${o.v === current ? 'selected' : ''}>${o.label}</option>`)
+        .join('');
+    }
+
+    function loadCategories() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(ARCHIVE_STORAGE_KEY) || 'null');
+        if (Array.isArray(saved)) {
+          return saved
+            .filter(c => c && c.key)
+            .map(c => ({ key: c.key, icon: c.icon || 'fa-cube', desc: c.desc || '' }));
+        }
+      } catch (e) { /* 本地数据损坏时回退到默认分类 */ }
+      return defaultCategories.map(c => ({ ...c }));
+    }
+
+    function saveCategories() {
+      try {
+        localStorage.setItem(ARCHIVE_STORAGE_KEY, JSON.stringify(categories));
+      } catch (e) { /* 隐私模式下忽略存储失败 */ }
+    }
+
+    function refreshAfterChange() {
+      saveCategories();
+      const urlCat = getUrlParam('category');
+      if (urlCat && !categories.some(c => c.key === urlCat)) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('category');
+        history.replaceState(null, '', url);
+      }
+      renderArchiveList();
+      renderContainers();
+    }
+
+    function moveCategory(from, to) {
+      if (to < 0 || to >= categories.length) return;
+      const [item] = categories.splice(from, 1);
+      categories.splice(to, 0, item);
+      refreshAfterChange();
+    }
+
+    function renderArchiveList() {
+      archiveList.innerHTML = '';
+      if (categories.length === 0) {
+        archiveList.innerHTML = '<div class="py-10 text-center text-xs text-gray-600">暂无分类，请在上方新建。</div>';
+        document.getElementById('archive-count').textContent = '共 0 个分类';
+        return;
+      }
+
+      categories.forEach((cat, idx) => {
+        const row = document.createElement('div');
+        row.className = 'arch-row' + (dragIndex === idx ? ' arch-dragging' : '');
+        row.draggable = editingIndex !== idx;
+        row.dataset.index = idx;
+
+        if (editingIndex === idx) {
+          row.innerHTML = `
+            <i class="fas fa-pen text-gold text-sm mr-1"></i>
+            <input id="edit-name-${idx}" class="arch-input flex-1 min-w-0" value="${escapeHtml(cat.key)}" maxlength="20" />
+            <input id="edit-desc-${idx}" class="arch-input flex-[1.6] min-w-0 hidden sm:block" value="${escapeHtml(cat.desc || '')}" maxlength="80" />
+            <select id="edit-icon-${idx}" class="arch-select hidden md:block">${iconOptionHtml(cat.icon)}</select>
+            <button type="button" class="arch-btn" data-act="save" data-index="${idx}">保存</button>
+            <button type="button" class="arch-btn-ghost" data-act="cancel">取消</button>
+          `;
+        } else {
+          row.innerHTML = `
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <i class="fas fa-grip-vertical drag-handle text-gray-600" title="拖动排序"></i>
+              <span class="cat-icon" style="width:34px;height:34px;font-size:0.9rem;"><i class="fas ${cat.icon}"></i></span>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm text-[#f7e7c8] font-semibold truncate">${escapeHtml(cat.key)}</div>
+                <div class="text-xs text-gray-500 truncate">${escapeHtml(cat.desc || '暂无简介')}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 flex-shrink-0">
+              <button type="button" class="arch-icon-btn" data-act="up" data-index="${idx}" title="上移" ${idx === 0 ? 'disabled' : ''}><i class="fas fa-arrow-up"></i></button>
+              <button type="button" class="arch-icon-btn" data-act="down" data-index="${idx}" title="下移" ${idx === categories.length - 1 ? 'disabled' : ''}><i class="fas fa-arrow-down"></i></button>
+              <button type="button" class="arch-icon-btn" data-act="edit" data-index="${idx}" title="编辑"><i class="fas fa-pen"></i></button>
+              <button type="button" class="arch-icon-btn arch-danger" data-act="del" data-index="${idx}" title="删除"><i class="fas fa-trash"></i></button>
+            </div>
+          `;
+        }
+
+        archiveList.appendChild(row);
+      });
+
+      document.getElementById('archive-count').textContent = `共 ${categories.length} 个分类`;
+    }
+
+    archiveList.addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const act = btn.dataset.act;
+      const idx = Number(btn.dataset.index);
+
+      if (act === 'up') {
+        moveCategory(idx, idx - 1);
+        editingIndex = -1;
+      } else if (act === 'down') {
+        moveCategory(idx, idx + 1);
+        editingIndex = -1;
+      } else if (act === 'edit') {
+        editingIndex = idx;
+        renderArchiveList();
+      } else if (act === 'cancel') {
+        editingIndex = -1;
+        renderArchiveList();
+      } else if (act === 'save') {
+        const name = document.getElementById(`edit-name-${idx}`).value.trim();
+        const descEl = document.getElementById(`edit-desc-${idx}`);
+        const iconEl = document.getElementById(`edit-icon-${idx}`);
+        const desc = descEl ? descEl.value.trim() : (categories[idx].desc || '');
+        const icon = iconEl ? iconEl.value : categories[idx].icon;
+        if (!name) { return; }
+        if (categories.some((c, i) => i !== idx && c.key === name)) { return; }
+        categories[idx] = { key: name, icon, desc };
+        editingIndex = -1;
+        refreshAfterChange();
+      } else if (act === 'del') {
+        categories.splice(idx, 1);
+        if (editingIndex === idx) editingIndex = -1;
+        refreshAfterChange();
+      }
+    });
+
+    archiveList.addEventListener('dragstart', function (e) {
+      const row = e.target.closest('.arch-row');
+      if (!row || editingIndex !== -1) { e.preventDefault(); return; }
+      dragIndex = Number(row.dataset.index);
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(dragIndex));
+      requestAnimationFrame(() => row.classList.add('arch-dragging'));
+    });
+
+    archiveList.addEventListener('dragover', function (e) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+    });
+
+    archiveList.addEventListener('drop', function (e) {
+      e.preventDefault();
+      const row = e.target.closest('.arch-row');
+      if (!row || dragIndex < 0) return;
+      const to = Number(row.dataset.index);
+      const from = dragIndex;
+      dragIndex = -1;
+      if (from === to) { renderArchiveList(); return; }
+      moveCategory(from, to);
+    });
+
+    archiveList.addEventListener('dragend', function () {
+      dragIndex = -1;
+      renderArchiveList();
+    });
+
+    document.getElementById('archive-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      const name = document.getElementById('archive-name').value.trim();
+      const desc = document.getElementById('archive-desc').value.trim();
+      const icon = document.getElementById('archive-icon').value;
+      const msg = document.getElementById('archive-form-msg');
+      const setMsg = (text, cls) => {
+        msg.textContent = text;
+        msg.className = 'text-xs mt-2 h-4 ' + cls;
+      };
+
+      if (!name) return setMsg('请输入分类名称。', 'text-red-400');
+      if (categories.some(c => c.key === name)) return setMsg('该分类已存在。', 'text-red-400');
+
+      categories.push({ key: name, icon, desc: desc || '暂无简介' });
+      document.getElementById('archive-name').value = '';
+      document.getElementById('archive-desc').value = '';
+      refreshAfterChange();
+      setMsg(`已新建分类「${name}」。`, 'text-green-400');
+    });
+
+    function openArchiveModal() {
+      editingIndex = -1;
+      renderArchiveList();
+      archiveModal.classList.add('open');
+      archiveModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeArchiveModal() {
+      archiveModal.classList.remove('open');
+      archiveModal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      editingIndex = -1;
+    }
+
+    document.getElementById('manage-archives-btn').addEventListener('click', openArchiveModal);
+    document.getElementById('archive-close').addEventListener('click', closeArchiveModal);
+    document.getElementById('archive-done').addEventListener('click', closeArchiveModal);
+    archiveModal.addEventListener('click', function (e) {
+      if (e.target === archiveModal) closeArchiveModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && archiveModal.classList.contains('open')) closeArchiveModal();
+    });
+
+    document.getElementById('archive-reset').addEventListener('click', function () {
+      categories = defaultCategories.map(c => ({ ...c }));
+      editingIndex = -1;
+      refreshAfterChange();
+    });
+
+    // 加载本地保存的分类并初始化图标下拉
+    categories = loadCategories();
+    document.getElementById('archive-icon').innerHTML = iconOptionHtml('fa-dragon');
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', () => {
+      renderStats();
+      renderContainers();
+    });
+  </script>
+</body>
+
+</html>
