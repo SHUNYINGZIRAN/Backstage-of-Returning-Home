@@ -404,7 +404,7 @@
       background: rgba(235, 87, 87, 0.08);
     }
 
-    /* 卡片行第二行：占满整行，使首行“描述”右缘与末行“移除”右缘对齐 */
+    /* 卡片行第二行：占满整行 */
     .row-fields-line {
       flex: 1 1 100%;
       min-width: 0;
@@ -413,9 +413,15 @@
       gap: 0.5rem;
     }
 
+    /* 首行末列“标签”下拉与次行末列“移除”按钮等宽，使“描述”右缘与“链接地址”右缘对齐 */
+    .row-tag-field {
+      flex: 0 0 76px;
+    }
+
     /* 并入字段流的移除按钮：与同行输入框底部对齐 */
     .row-fields .row-remove-btn {
       align-self: flex-end;
+      width: 76px;
     }
 
     /* 补偿上方 label 高度，使按钮居中于输入框而非整块字段（与法律声明/了解博客一致） */
@@ -579,10 +585,10 @@
       <a href="时间轴.html" class="hover:text-white transition">时间轴</a>
       <a href="数据库.html" class="hover:text-white transition">数据库</a>
       <a href="#" class="text-gold font-semibold border-b border-gold pb-1">关于</a>
-      <a href="index.html"
-        class="text-xs border border-gray-700 rounded-full px-3 py-1 hover:border-gold hover:text-gold transition">
-        <i class="fas fa-arrow-up-right-from-square mr-1 text-[10px]"></i>返回前台
-      </a>
+      <button type="button"
+        class="admin-login-btn text-xs border border-gray-700 rounded-full px-3 py-1 hover:border-gold hover:text-gold transition">
+        <i class="fas fa-user-shield mr-1 text-[10px]" data-admin-auth-icon></i><span data-admin-auth-label>管理员登录</span>
+      </button>
     </nav>
     <button class="md:hidden text-gray-400 hover:text-white text-lg" id="mobile-menu-btn" aria-label="菜单">
       <i class="fas fa-bars"></i>
@@ -595,7 +601,9 @@
     <a href="时间轴.html" class="block text-sm text-gray-400 hover:text-white transition py-1">时间轴</a>
     <a href="数据库.html" class="block text-sm text-gray-400 hover:text-white transition py-1">数据库</a>
     <a href="#" class="block text-sm text-gold font-semibold py-1">关于</a>
-    <a href="index.html" class="block text-sm text-gray-400 hover:text-white transition py-1">返回前台</a>
+    <button type="button" class="admin-login-btn block w-full text-left text-sm text-gray-400 hover:text-white transition py-1">
+      <i class="fas fa-user-shield mr-2 text-[10px]" data-admin-auth-icon></i><span data-admin-auth-label>管理员登录</span>
+    </button>
   </div>
 
   <!-- ========== 主内容 ========== -->
@@ -668,6 +676,7 @@
         intro: '按事项类型选择对应渠道，可以帮助我们更快地处理你的请求。以下邮箱为项目联络示例，正式上线前请以页面实际公布为准。',
         cards: [
           {
+            tag: '综合',
             icon: 'fas fa-comments',
             title: '一般咨询与媒体',
             desc: '项目介绍、采访邀约、数据引用格式、合作意向。',
@@ -675,6 +684,7 @@
             linkHref: 'mailto:contact@heritage-homeward.org'
           },
           {
+            tag: '数据',
             icon: 'fas fa-clipboard-check',
             title: '数据更正与事实核查',
             desc: '条目纠错、补充文献来源、状态标签更新、坐标修正。',
@@ -682,6 +692,7 @@
             linkHref: 'mailto:data@heritage-homeward.org'
           },
           {
+            tag: '版权',
             icon: 'fas fa-camera-retro',
             title: '版权与影像下架',
             desc: '影像权属投诉、内容下架请求、名誉相关复核。',
@@ -689,6 +700,7 @@
             linkHref: 'mailto:legal@heritage-homeward.org'
           },
           {
+            tag: '社区',
             icon: 'fas fa-hands-helping',
             title: '社区贡献与协作',
             desc: '提交文物条目、贡献文献、参与审阅与翻译。',
@@ -720,6 +732,7 @@
         intro: '除了邮件，你也可以通过开源社区渠道参与讨论、提交问题或审阅数据：',
         cards: [
           {
+            tag: '议题',
             icon: 'fab fa-github',
             title: 'GitHub Issues',
             desc: '提交数据问题、功能建议、文档修正。',
@@ -727,6 +740,7 @@
             linkHref: '#'
           },
           {
+            tag: '讨论',
             icon: 'fas fa-comments',
             title: 'Discussions 讨论区',
             desc: '方法论讨论、来源核实、跨语言协作。',
@@ -734,6 +748,7 @@
             linkHref: '#'
           },
           {
+            tag: '数据',
             icon: 'fas fa-database',
             title: '开放数据与下载',
             desc: '查看数据质量、下载 JSON / CSV、API 文档。',
@@ -741,6 +756,7 @@
             linkHref: '文物数据库.html'
           },
           {
+            tag: '法务',
             icon: 'fas fa-gavel',
             title: '法律声明',
             desc: '了解网站性质、内容免责、知识产权与隐私政策。',
@@ -844,10 +860,10 @@
       const map = {
         'hero.badges': { icon: 'fas fa-tag', text: '新徽章' },
         'notice.paragraphs': '请输入提示段落。',
-        'channels.cards': { icon: 'fas fa-link', title: '新渠道', desc: '请填写渠道说明。', linkText: '链接文案', linkHref: '#' },
+        'channels.cards': { tag: '综合', icon: 'fas fa-link', title: '新渠道', desc: '请填写渠道说明。', linkText: '链接文案', linkHref: '#' },
         'beforeSubmit.guideItems': { k: '新要点：', text: '请填写说明。' },
         'beforeSubmit.tags': { color: 'green', icon: 'fas fa-check', text: '新标签' },
-        'community.cards': { icon: 'fas fa-link', title: '新社区渠道', desc: '请填写渠道说明。', linkText: '链接文案', linkHref: '#' },
+        'community.cards': { tag: '议题', icon: 'fas fa-link', title: '新社区渠道', desc: '请填写渠道说明。', linkText: '链接文案', linkHref: '#' },
         'process.steps': { num: 'STEP 05', title: '新步骤', desc: '请填写步骤说明。' },
         'privacy.guideItems': { k: '', text: '请填写隐私提示。' }
       };
@@ -1126,9 +1142,18 @@
               <label class="mini-label">标题</label>
               <input class="form-input" data-bind="${path}.${i}.title" value="${escAttr(item.title)}">
             </div>
-            <div class="row-field" style="flex:2 1 220px">
+            <div class="row-field" style="flex:1 1 180px">
               <label class="mini-label">描述</label>
               <input class="form-input" data-bind="${path}.${i}.desc" value="${escAttr(item.desc)}">
+            </div>
+            <div class="row-field row-tag-field">
+              <label class="mini-label">标签</label>
+              <select class="form-select" data-bind="${path}.${i}.tag">
+                <option value="综合" ${(item.tag || '综合') === '综合' ? 'selected' : ''}>综合</option>
+                <option value="数据" ${(item.tag || '综合') === '数据' ? 'selected' : ''}>数据</option>
+                <option value="版权" ${(item.tag || '综合') === '版权' ? 'selected' : ''}>版权</option>
+                <option value="社区" ${(item.tag || '综合') === '社区' ? 'selected' : ''}>社区</option>
+              </select>
             </div>
             <div class="row-fields-line">
               <div class="row-field" style="flex:1 1 160px">
@@ -1237,9 +1262,18 @@
               <label class="mini-label">标题</label>
               <input class="form-input" data-bind="${path}.${i}.title" value="${escAttr(item.title)}">
             </div>
-            <div class="row-field" style="flex:2 1 220px">
+            <div class="row-field" style="flex:1 1 180px">
               <label class="mini-label">描述</label>
               <input class="form-input" data-bind="${path}.${i}.desc" value="${escAttr(item.desc)}">
+            </div>
+            <div class="row-field row-tag-field">
+              <label class="mini-label">标签</label>
+              <select class="form-select" data-bind="${path}.${i}.tag">
+                <option value="议题" ${(item.tag || '议题') === '议题' ? 'selected' : ''}>议题</option>
+                <option value="讨论" ${(item.tag || '议题') === '讨论' ? 'selected' : ''}>讨论</option>
+                <option value="数据" ${(item.tag || '议题') === '数据' ? 'selected' : ''}>数据</option>
+                <option value="法务" ${(item.tag || '议题') === '法务' ? 'selected' : ''}>法务</option>
+              </select>
             </div>
             <div class="row-fields-line">
               <div class="row-field" style="flex:1 1 160px">
@@ -1452,6 +1486,7 @@
       updateStatus();
     });
   </script>
+  <script src="admin-auth.js"></script>
 </body>
 
 </html>

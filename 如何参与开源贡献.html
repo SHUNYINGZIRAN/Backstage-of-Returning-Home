@@ -391,7 +391,7 @@
       background: rgba(235, 87, 87, 0.08);
     }
 
-    /* 卡片行第二行：占满整行，使首行“描述”右缘与末行“移除”右缘对齐 */
+    /* 卡片行第二行：占满整行 */
     .row-fields-line {
       flex: 1 1 100%;
       min-width: 0;
@@ -400,9 +400,15 @@
       gap: 0.5rem;
     }
 
+    /* 首行末列“标签”下拉与次行末列“移除”按钮等宽，使“描述”右缘与“链接地址”右缘对齐 */
+    .row-tag-field {
+      flex: 0 0 84px;
+    }
+
     /* 并入字段流的移除按钮：与同行输入框底部对齐 */
     .row-fields .row-remove-btn {
       align-self: flex-end;
+      width: 84px;
     }
 
     /* 添加按钮 */
@@ -603,10 +609,10 @@
       <a href="时间轴.html" class="hover:text-white transition">时间轴</a>
       <a href="数据库.html" class="hover:text-white transition">数据库</a>
       <a href="#" class="text-gold font-semibold border-b border-gold pb-1">关于</a>
-      <a href="index.html"
-        class="text-xs border border-gray-700 rounded-full px-3 py-1 hover:border-gold hover:text-gold transition">
-        <i class="fas fa-arrow-up-right-from-square mr-1 text-[10px]"></i>返回前台
-      </a>
+      <button type="button"
+        class="admin-login-btn text-xs border border-gray-700 rounded-full px-3 py-1 hover:border-gold hover:text-gold transition">
+        <i class="fas fa-user-shield mr-1 text-[10px]" data-admin-auth-icon></i><span data-admin-auth-label>管理员登录</span>
+      </button>
     </nav>
     <button class="md:hidden text-gray-400 hover:text-white text-lg" id="mobile-menu-btn" aria-label="菜单">
       <i class="fas fa-bars"></i>
@@ -619,7 +625,9 @@
     <a href="时间轴.html" class="block text-sm text-gray-400 hover:text-white transition py-1">时间轴</a>
     <a href="数据库.html" class="block text-sm text-gray-400 hover:text-white transition py-1">数据库</a>
     <a href="#" class="block text-sm text-gold font-semibold py-1">关于</a>
-    <a href="index.html" class="block text-sm text-gray-400 hover:text-white transition py-1">返回前台</a>
+    <button type="button" class="admin-login-btn block w-full text-left text-sm text-gray-400 hover:text-white transition py-1">
+      <i class="fas fa-user-shield mr-2 text-[10px]" data-admin-auth-icon></i><span data-admin-auth-label>管理员登录</span>
+    </button>
   </div>
 
   <!-- ========== 主内容 ========== -->
@@ -786,10 +794,10 @@
         title: '从 GitHub 开始',
         intro: '项目代码与数据托管在 GitHub。即使不熟悉 Git，也可以通过 Issue 提交信息，由维护者协助合并。',
         cards: [
-          { icon: 'fab fa-github', title: '访问 GitHub 仓库', desc: '查看代码、数据结构与 LICENSE 文件。', href: 'https://github.com/SHUNYINGZIRAN/Homecoming.git' },
-          { icon: 'fas fa-bug', title: '提交 Issue', desc: '报告数据问题、建议新功能，或提交一条文物条目。', href: 'https://github.com/SHUNYINGZIRAN/Homecoming.git' },
-          { icon: 'fas fa-code-branch', title: '发起 Pull Request', desc: '直接修改数据文件或前端代码，附上来源与说明。', href: 'https://github.com/SHUNYINGZIRAN/Homecoming.git' },
-          { icon: 'fas fa-comments', title: '参与 Discussions', desc: '讨论方法论、来源核实与跨语言协作。', href: 'https://github.com/SHUNYINGZIRAN/Homecoming.git' }
+          { tag: '仓库', icon: 'fab fa-github', title: '访问 GitHub 仓库', desc: '查看代码、数据结构与 LICENSE 文件。', href: 'https://github.com/SHUNYINGZIRAN/Homecoming.git' },
+          { tag: '议题', icon: 'fas fa-bug', title: '提交 Issue', desc: '报告数据问题、建议新功能，或提交一条文物条目。', href: 'https://github.com/SHUNYINGZIRAN/Homecoming.git' },
+          { tag: '合并请求', icon: 'fas fa-code-branch', title: '发起 Pull Request', desc: '直接修改数据文件或前端代码，附上来源与说明。', href: 'https://github.com/SHUNYINGZIRAN/Homecoming.git' },
+          { tag: '讨论', icon: 'fas fa-comments', title: '参与 Discussions', desc: '讨论方法论、来源核实与跨语言协作。', href: 'https://github.com/SHUNYINGZIRAN/Homecoming.git' }
         ],
         afterText: '如果你更习惯邮件，也可以把条目与来源发送至 <a href="mailto:data@heritage-homeward.org">data@heritage-homeward.org</a>，我们会在审阅后录入。'
       },
@@ -895,7 +903,7 @@
         'dataSpec.tags': { color: 'green', icon: 'fas fa-check', text: '新标签' },
         'reviewProcess.steps': { num: 'STEP 06', title: '新步骤', desc: '请填写步骤说明。' },
         'license.guideItems': { k: '新条目：', text: '请填写说明。' },
-        'github.cards': { icon: 'fab fa-github', title: '新 GitHub 入口', desc: '请填写描述。', href: '#' },
+        'github.cards': { tag: '议题', icon: 'fab fa-github', title: '新 GitHub 入口', desc: '请填写描述。', href: '#' },
         'faq.items': { q: '新问题？', a: '请填写回答。' },
         'closing.buttons': { icon: 'fas fa-link', text: '新按钮', href: '#', style: 'outline' }
       };
@@ -1485,9 +1493,18 @@
               <label class="mini-label">标题</label>
               <input class="form-input" data-bind="${path}.${i}.title" value="${escAttr(item.title)}">
             </div>
-            <div class="row-field" style="flex:2 1 220px">
+            <div class="row-field" style="flex:1 1 180px">
               <label class="mini-label">描述</label>
               <input class="form-input" data-bind="${path}.${i}.desc" value="${escAttr(item.desc)}">
+            </div>
+            <div class="row-field row-tag-field">
+              <label class="mini-label">标签</label>
+              <select class="form-select" data-bind="${path}.${i}.tag">
+                <option value="仓库" ${(item.tag || '仓库') === '仓库' ? 'selected' : ''}>仓库</option>
+                <option value="议题" ${(item.tag || '仓库') === '议题' ? 'selected' : ''}>议题</option>
+                <option value="合并请求" ${(item.tag || '仓库') === '合并请求' ? 'selected' : ''}>合并请求</option>
+                <option value="讨论" ${(item.tag || '仓库') === '讨论' ? 'selected' : ''}>讨论</option>
+              </select>
             </div>
             <div class="row-fields-line">
               <div class="row-field" style="flex:1 1 180px">
@@ -1691,6 +1708,7 @@
       updateStatus();
     });
   </script>
+  <script src="admin-auth.js"></script>
 </body>
 
 </html>
