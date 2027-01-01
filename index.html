@@ -763,7 +763,7 @@
             ? (total === 0 ? '暂无用户投稿。用户通过前台「参与贡献」提交的内容将自动汇集至此待审阅。' : '没有符合当前搜索/筛选条件的投稿。')
             : (total === 0 ? '该类别暂无文物档案，点击下方新建。' : '没有符合当前搜索/筛选条件的条目。');
           listHtml = `
-            <div class="px-4 py-6 text-center border-t border-white/5">
+            <div class="px-4 py-6 w-full text-center">
               <i class="fas fa-folder-open text-2xl text-gray-700 mb-2"></i>
               <p class="text-xs text-gray-500">${emptyMsg}</p>
             </div>
@@ -815,7 +815,7 @@
             <span class="text-[#eb5757]">未申索 ${unclaimed}</span>
           </div>
 
-          <div class="flex-1">
+          <div class="flex-1 ${filtered.length === 0 ? 'flex items-center justify-center' : ''}">
             ${listHtml}
           </div>
 
