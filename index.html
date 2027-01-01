@@ -439,7 +439,6 @@
       <a href="index.html" class="text-lg md:text-xl serif text-gold hover:opacity-80 transition">
         <i class="fas fa-archway mr-2"></i>归乡 · 后台
       </a>
-      <span class="hidden sm:inline text-xs text-gray-600 border border-gray-800 rounded-full px-2 py-0.5">文物库管理</span>
     </div>
     <nav class="hidden md:flex items-center space-x-5 text-sm text-gray-400">
       <a href="#" class="text-gold font-semibold border-b border-gold pb-1">档案库</a>
@@ -638,6 +637,52 @@
       { id: 15, name: '柬埔寨吴哥时期石雕头像', category: '雕塑石刻', era: '12世纪', status: 'disputed', originName: '柬埔寨 吴哥窟', currentName: '法国 巴黎 吉美博物馆', updatedAt: '2026-05-05', reviewed: false }
     ];
 
+    // ---------- 系统默认档案库：汇集「参与贡献」提交的待审阅数据 ----------
+    const SUBMISSIONS_KEY = 'heritage_homeward_submissions';
+    const SYSTEM_PENDING_CATEGORY = {
+      key: '待审阅投稿',
+      icon: 'fa-inbox',
+      desc: '系统默认库 · 自动汇集用户通过「参与贡献」提交的待审阅内容',
+      system: true
+    };
+
+    function isSystemCategory(catKey) {
+      return catKey === SYSTEM_PENDING_CATEGORY.key;
+    }
+
+    function getAllCategories() {
+      return [SYSTEM_PENDING_CATEGORY, ...categories];
+    }
+
+    function loadSubmissions() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(SUBMISSIONS_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    // 将投稿记录映射为与 artifacts 兼容的条目，统一标记待审阅
+    function getSubmissionArtifacts() {
+      return loadSubmissions().map((s, i) => {
+        const d = s.data || {};
+        return {
+          id: 'sub_' + (s.id || i),
+          name: s.summary || d.name || d.title || d.target || '未命名投稿',
+          category: SYSTEM_PENDING_CATEGORY.key,
+          era: s.typeLabel || '用户投稿',
+          status: 'unclaimed',
+          originName: d.origin || d.source || (s.nickname ? '署名：' + s.nickname : '社区用户提交'),
+          currentName: s.nickname ? '署名：' + s.nickname : '匿名提交',
+          updatedAt: (s.createdAt || '').slice(0, 10),
+          reviewed: false
+        };
+      });
+    }
+
+    function getCategoryItems(catKey) {
+      return isSystemCategory(catKey) ? getSubmissionArtifacts() : artifacts.filter(a => a.category === catKey);
+    }
+
     const statusMeta = {
       returned: { label: '已归国', cls: 'badge-returned' },
       disputed: { label: '争议中', cls: 'badge-disputed' },
@@ -653,8 +698,7 @@
     }
 
     function getFilteredByCategory(catKey) {
-      return artifacts
-        .filter(a => a.category === catKey)
+      return getCategoryItems(catKey)
         .filter(a => statusFilter === 'all' || a.status === statusFilter)
         .filter(a => {
           if (!searchTerm.trim()) return true;
@@ -675,15 +719,16 @@
       document.getElementById('stat-returned').textContent = artifacts.filter(a => a.status === 'returned').length;
       document.getElementById('stat-disputed').textContent = artifacts.filter(a => a.status === 'disputed').length;
       document.getElementById('stat-unclaimed').textContent = artifacts.filter(a => a.status === 'unclaimed').length;
-      document.getElementById('stat-pending').textContent = artifacts.filter(a => a.reviewed === false).length;
+      document.getElementById('stat-pending').textContent = artifacts.filter(a => a.reviewed === false).length + loadSubmissions().length;
     }
 
     // ---------- 分类容器渲染 ----------
     function renderContainers() {
       const wrap = document.getElementById('category-containers');
       const urlCat = getUrlParam('category');
-      const activeCat = urlCat && categories.some(c => c.key === urlCat) ? urlCat : null;
-      const catsToRender = activeCat ? categories.filter(c => c.key === activeCat) : categories;
+      const allCategories = getAllCategories();
+      const activeCat = urlCat && allCategories.some(c => c.key === urlCat) ? urlCat : null;
+      const catsToRender = activeCat ? allCategories.filter(c => c.key === activeCat) : allCategories;
 
       // 面包屑与“显示全部类别”链接
       const crumbWrap = document.getElementById('category-crumb');
@@ -699,7 +744,8 @@
       wrap.innerHTML = '';
 
       catsToRender.forEach(cat => {
-        const allInCat = artifacts.filter(a => a.category === cat.key);
+        const isSys = !!cat.system;
+        const allInCat = getCategoryItems(cat.key);
         const filtered = getFilteredByCategory(cat.key);
         const shown = filtered.slice(0, 3);
         const total = allInCat.length;
@@ -713,10 +759,13 @@
         // 条目列表 HTML
         let listHtml = '';
         if (filtered.length === 0) {
+          const emptyMsg = isSys
+            ? (total === 0 ? '暂无用户投稿。用户通过前台「参与贡献」提交的内容将自动汇集至此待审阅。' : '没有符合当前搜索/筛选条件的投稿。')
+            : (total === 0 ? '该类别暂无文物档案，点击下方新建。' : '没有符合当前搜索/筛选条件的条目。');
           listHtml = `
             <div class="px-4 py-6 text-center border-t border-white/5">
               <i class="fas fa-folder-open text-2xl text-gray-700 mb-2"></i>
-              <p class="text-xs text-gray-500">${total === 0 ? '该类别暂无文物档案，点击下方新建。' : '没有符合当前搜索/筛选条件的条目。'}</p>
+              <p class="text-xs text-gray-500">${emptyMsg}</p>
             </div>
           `;
         } else {
@@ -726,7 +775,7 @@
               ? '<span class="badge-pending text-[10px] px-1.5 py-0.5 rounded-full ml-1.5">待审阅</span>'
               : '';
             return `
-              <a href="后台-文物详情.html?id=${a.id}" class="cat-item">
+              <a href="${isSys ? '#' : '后台-文物详情.html?id=' + a.id}" class="cat-item" ${isSys ? 'title="来自「参与贡献」的用户投稿，待审阅"' : ''}>
                 <div class="min-w-0">
                   <div class="flex items-center">
                     <span class="name">${a.name}</span>
@@ -751,6 +800,7 @@
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-2 flex-wrap">
                 <h2 class="text-base serif font-bold text-[#f7e7c8]">${cat.key}</h2>
+                ${isSys ? '<span class="badge-pending text-[10px] px-1.5 py-0.5 rounded-full">系统默认</span>' : ''}
               </div>
               <p class="text-xs text-gray-500 mt-0.5">${cat.desc}</p>
             </div>
@@ -770,13 +820,11 @@
           </div>
 
           <div class="p-3 border-t border-white/5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <a href="查看全部.html"
-              class="text-xs text-gold hover:underline">
-              ${matchInfo} · 查看全部 →
-            </a>
-            <a href="添加档案.html" class="cat-new-btn">
-              <i class="fas fa-plus text-[10px]"></i>新建${cat.key}档案
-            </a>
+            ${isSys
+              ? `<a href="查看全部.html?category=${encodeURIComponent(SYSTEM_PENDING_CATEGORY.key)}" class="text-xs text-gray-500 hover:underline">${matchInfo} · 查看全部 →</a>`
+              : `<a href="查看全部.html" class="text-xs text-gold hover:underline">${matchInfo} · 查看全部 →</a>
+            <a href="添加档案.html" class="cat-new-btn"><i class="fas fa-plus text-[10px]"></i>新建${cat.key}档案</a>`
+            }
           </div>
         `;
 
@@ -873,7 +921,7 @@
     function refreshAfterChange() {
       saveCategories();
       const urlCat = getUrlParam('category');
-      if (urlCat && !categories.some(c => c.key === urlCat)) {
+      if (urlCat && !getAllCategories().some(c => c.key === urlCat)) {
         const url = new URL(window.location.href);
         url.searchParams.delete('category');
         history.replaceState(null, '', url);
@@ -891,9 +939,28 @@
 
     function renderArchiveList() {
       archiveList.innerHTML = '';
+
+      // 系统默认库：只读展示，禁止编辑/删除/排序
+      const sysRow = document.createElement('div');
+      sysRow.className = 'arch-row';
+      sysRow.innerHTML = `
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <i class="fas fa-lock text-gray-600 text-xs" title="系统默认，不可删除或编辑"></i>
+          <span class="cat-icon" style="width:34px;height:34px;font-size:0.9rem;"><i class="fas ${SYSTEM_PENDING_CATEGORY.icon}"></i></span>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm text-[#f7e7c8] font-semibold truncate">${escapeHtml(SYSTEM_PENDING_CATEGORY.key)} <span class="badge-pending text-[10px] px-1.5 py-0.5 rounded-full ml-1">系统默认</span></div>
+            <div class="text-xs text-gray-500 truncate">${escapeHtml(SYSTEM_PENDING_CATEGORY.desc)} · 当前 ${loadSubmissions().length} 条待审阅</div>
+          </div>
+        </div>
+      `;
+      archiveList.appendChild(sysRow);
+
       if (categories.length === 0) {
-        archiveList.innerHTML = '<div class="py-10 text-center text-xs text-gray-600">暂无分类，请在上方新建。</div>';
-        document.getElementById('archive-count').textContent = '共 0 个分类';
+        const tip = document.createElement('div');
+        tip.className = 'py-6 text-center text-xs text-gray-600';
+        tip.textContent = '暂无自定义分类，可在上方新建。';
+        archiveList.appendChild(tip);
+        document.getElementById('archive-count').textContent = '共 1 个系统库 + 0 个自定义分类';
         return;
       }
 
@@ -934,7 +1001,7 @@
         archiveList.appendChild(row);
       });
 
-      document.getElementById('archive-count').textContent = `共 ${categories.length} 个分类`;
+      document.getElementById('archive-count').textContent = `共 1 个系统库 + ${categories.length} 个自定义分类`;
     }
 
     archiveList.addEventListener('click', function (e) {

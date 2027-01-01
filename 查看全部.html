@@ -219,6 +219,12 @@
       vertical-align: middle;
     }
 
+    /* 除第一列「文物名称」外，其余列统一居中对齐 */
+    .data-table thead th:not(:first-child),
+    .data-table tbody td:not(:first-child) {
+      text-align: center;
+    }
+
     .data-table tbody tr {
       transition: background 0.15s;
     }
@@ -258,6 +264,7 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       display: block;
+      margin: 0 auto;
     }
 
     /* 操作按钮 */
@@ -349,7 +356,6 @@
       <a href="index.html" class="text-lg md:text-xl serif text-gold hover:opacity-80 transition">
         <i class="fas fa-archway mr-2"></i>归乡 · 后台
       </a>
-      <span class="hidden sm:inline text-xs text-gray-600 border border-gray-800 rounded-full px-2 py-0.5">分类全部档案</span>
     </div>
     <nav class="hidden md:flex items-center space-x-5 text-sm text-gray-400">
       <a href="#" class="text-gold font-semibold border-b border-gold pb-1">档案库</a>
@@ -455,13 +461,14 @@
           <thead>
             <tr>
               <th>文物名称</th>
+              <th>类别</th>
               <th>年代</th>
               <th>原属地</th>
               <th>现藏地</th>
               <th>状态</th>
               <th>审阅</th>
               <th>更新时间</th>
-              <th class="text-right">操作</th>
+              <th>操作</th>
             </tr>
           </thead>
           <tbody id="table-body">
@@ -503,8 +510,38 @@
       '雕塑石刻': { icon: 'fa-landmark', desc: '石雕、木雕、青铜造像与浮雕' },
       '陶瓷': { icon: 'fa-mug-hot', desc: '陶器、瓷器与釉陶' },
       '文献典籍': { icon: 'fa-book', desc: '写本、刻本、经卷与档案' },
-      '金银器': { icon: 'fa-ring', desc: '金银饰品、器皿与工艺品' }
+      '金银器': { icon: 'fa-ring', desc: '金银饰品、器皿与工艺品' },
+      '待审阅投稿': { icon: 'fa-inbox', desc: '系统默认库 · 自动汇集用户通过「参与贡献」提交的待审阅内容' }
     };
+
+    const SYSTEM_PENDING_KEY = '待审阅投稿';
+    const SUBMISSIONS_KEY = 'heritage_homeward_submissions';
+
+    function loadSubmissions() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(SUBMISSIONS_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) { return []; }
+    }
+
+    // 将投稿记录映射为与 artifacts 兼容的条目，统一标记待审阅
+    function getSubmissionArtifacts() {
+      return loadSubmissions().map((s, i) => {
+        const d = s.data || {};
+        return {
+          id: 'sub_' + (s.id || i),
+          name: s.summary || d.name || d.title || d.target || '未命名投稿',
+          category: SYSTEM_PENDING_KEY,
+          era: s.typeLabel || '用户投稿',
+          eraYear: 0,
+          status: 'unclaimed',
+          originName: d.origin || d.source || (s.nickname ? '署名：' + s.nickname : '社区用户提交'),
+          currentName: s.nickname ? '署名：' + s.nickname : '匿名提交',
+          updatedAt: (s.createdAt || '').slice(0, 10),
+          reviewed: false
+        };
+      });
+    }
 
     // ---------- 文物数据（与后台文物库同步） ----------
     const artifacts = [
@@ -553,7 +590,10 @@
     }
 
     function getCategoryList() {
-      return artifacts.filter(a => a.category === currentCategory);
+      if (currentCategory === SYSTEM_PENDING_KEY) return getSubmissionArtifacts();
+      return currentCategory
+        ? artifacts.filter(a => a.category === currentCategory)
+        : artifacts.slice();
     }
 
     function getFiltered() {
@@ -590,21 +630,26 @@
 
     // ---------- 渲染：类别头部 ----------
     function renderHeader() {
-      const meta = categories[currentCategory] || { icon: 'fa-folder', desc: '' };
+      const isAll = !currentCategory;
+      const meta = isAll
+        ? { icon: 'fa-layer-group', desc: '跨类别汇总全部流失文物档案，按条状列表呈现，支持搜索、筛选、排序与分页。' }
+        : (categories[currentCategory] || { icon: 'fa-folder', desc: '' });
       const all = getCategoryList();
       const header = document.getElementById('cat-header');
+      const title = isAll ? '全部档案' : currentCategory;
       header.innerHTML = `
         <div class="cat-icon"><i class="fas ${meta.icon}"></i></div>
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-xl md:text-2xl serif font-bold text-[#f7e7c8]">${escapeHtml(currentCategory)}</h1>
+            <h1 class="text-xl md:text-2xl serif font-bold text-[#f7e7c8]">${escapeHtml(title)}</h1>
+            ${currentCategory === SYSTEM_PENDING_KEY ? '<span class="badge-pending text-[10px] px-1.5 py-0.5 rounded-full">系统默认</span>' : ''}
             <span class="text-xs text-gold bg-[#1a1c20] border border-[#3a3832] rounded-full px-2.5 py-0.5">${all.length} 件</span>
           </div>
           <p class="text-xs text-gray-500 mt-1">${escapeHtml(meta.desc)}</p>
         </div>
       `;
-      document.getElementById('crumb-category').textContent = currentCategory;
-      document.title = `${currentCategory} · 分类全部档案 · 后台 · 归乡`;
+      document.getElementById('crumb-category').textContent = title;
+      document.title = `${title} · 分类全部档案 · 后台 · 归乡`;
     }
 
     // ---------- 渲染：类别统计 ----------
@@ -614,7 +659,7 @@
       wrap.innerHTML = `
         <div class="stat-card">
           <div class="stat-value">${all.length}</div>
-          <div class="stat-label">类别总数</div>
+          <div class="stat-label">${currentCategory ? '类别总数' : '档案总数'}</div>
         </div>
         <div class="stat-card">
           <div class="stat-value" style="color:#6fcf97;">${all.filter(a => a.status === 'returned').length}</div>
@@ -652,7 +697,7 @@
 
       // 结果计数与筛选摘要
       document.getElementById('result-count').textContent = `共 ${total} 条` +
-        (total !== getCategoryList().length ? `（类别共 ${getCategoryList().length} 条）` : '');
+        (total !== getCategoryList().length ? `（${currentCategory ? '类别' : '全部'}共 ${getCategoryList().length} 条）` : '');
 
       const summaryParts = [];
       if (searchTerm.trim()) summaryParts.push(`搜索“${searchTerm.trim()}”`);
@@ -680,6 +725,7 @@
               <a href="后台-文物详情.html?id=${a.id}" class="cell-name hover:text-gold transition">${escapeHtml(a.name)}</a>
               <span class="cell-sub">#${a.id} · ${escapeHtml(a.era)}</span>
             </td>
+            <td><span class="text-[11px] px-2 py-0.5 rounded-full bg-[#1a1c20] border border-[#3a3832] text-gray-300 whitespace-nowrap">${escapeHtml(a.category)}</span></td>
             <td>${escapeHtml(a.era)}</td>
             <td><span class="cell-ellipsis" title="${escapeHtml(a.originName)}">${escapeHtml(a.originName)}</span></td>
             <td><span class="cell-ellipsis" title="${escapeHtml(a.currentName)}">${escapeHtml(a.currentName)}</span></td>
@@ -687,7 +733,7 @@
             <td>${reviewBadge}</td>
             <td class="text-gray-500 text-xs">${escapeHtml(a.updatedAt || '—')}</td>
             <td>
-              <div class="flex items-center justify-end gap-1.5">
+              <div class="flex items-center justify-center gap-1.5">
                 <a href="后台-文物详情.html?id=${a.id}" class="act-btn" title="查看详情">
                   <i class="fas fa-eye"></i>
                 </a>
@@ -758,35 +804,23 @@
     // ---------- 初始化 ----------
     document.addEventListener('DOMContentLoaded', () => {
       const cat = getUrlParam('category');
-      if (!cat || !categories[cat]) {
-        // 无有效类别参数：显示提示并引导返回
-        document.getElementById('cat-header').innerHTML = `
-          <div class="cat-icon"><i class="fas fa-triangle-exclamation"></i></div>
-          <div class="min-w-0 flex-1">
-            <h1 class="text-xl serif font-bold text-[#f7e7c8]">未指定有效类别</h1>
-            <p class="text-xs text-gray-500 mt-1">请从文物库选择一个类别，或返回文物库查看全部分类。</p>
-          </div>
-        `;
-        document.getElementById('cat-stats').style.display = 'none';
-        document.getElementById('artifact-table').style.display = 'none';
-        document.getElementById('empty-state').classList.remove('hidden');
-        document.getElementById('empty-state').querySelector('p').textContent = '未指定有效类别';
-        document.getElementById('empty-state').querySelector('p').nextElementSibling.textContent = '请通过文物库中的分类入口进入';
-        document.getElementById('empty-new-btn').style.display = 'none';
-        document.getElementById('pagination-wrap').style.display = 'none';
-        document.getElementById('new-btn').style.display = 'none';
-        document.getElementById('result-count').textContent = '共 0 条';
-        return;
-      }
-
-      currentCategory = cat;
+      // 无类别参数或类别无效时，默认展示全部档案
+      currentCategory = (cat && categories[cat]) ? cat : '';
       renderHeader();
       renderCatStats();
       renderTable();
 
-      // 新建按钮带上类别参数
-      document.getElementById('new-btn').href = `后台-新建文物.html?category=${encodeURIComponent(currentCategory)}`;
-      document.getElementById('empty-new-btn').href = `后台-新建文物.html?category=${encodeURIComponent(currentCategory)}`;
+      // 系统默认库由「参与贡献」自动汇集，无需手动新建
+      const isSys = currentCategory === SYSTEM_PENDING_KEY;
+      document.getElementById('new-btn').style.display = isSys ? 'none' : '';
+      document.getElementById('empty-new-btn').style.display = isSys ? 'none' : '';
+
+      // 新建按钮带上类别参数（全部视图则不带）
+      const newUrl = currentCategory
+        ? `添加档案.html?category=${encodeURIComponent(currentCategory)}`
+        : '添加档案.html';
+      document.getElementById('new-btn').href = newUrl;
+      document.getElementById('empty-new-btn').href = newUrl;
     });
 
     // ---------- 事件 ----------

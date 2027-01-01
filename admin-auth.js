@@ -210,7 +210,7 @@
       // 未登录只读态：可编辑内容灰显、禁止编辑
       'body.admin-readonly input.form-input,body.admin-readonly textarea.form-textarea,body.admin-readonly select.form-select,body.admin-readonly input.arch-input,body.admin-readonly select.arch-select,body.admin-readonly [data-bind]{opacity:.45;filter:grayscale(1);cursor:not-allowed;background:#14171a!important;color:#7b828a!important;border-color:#262b30!important;}',
       'body.admin-readonly .add-node-btn,body.admin-readonly .btn-mini,body.admin-readonly .row-remove-btn,body.admin-readonly .btn-tool,body.admin-readonly .arch-btn,body.admin-readonly .arch-btn-ghost,body.admin-readonly .arch-icon-btn,body.admin-readonly .cat-new-btn,body.admin-readonly .fab,body.admin-readonly #save-fab,body.admin-readonly .btn-gold,body.admin-readonly .btn-outline.danger,body.admin-readonly #manage-archives-btn,body.admin-readonly #save-btn,body.admin-readonly #reset-btn,body.admin-readonly [data-act],body.admin-readonly [data-add],body.admin-readonly [data-remove],body.admin-readonly [data-delete-id]{opacity:.4;filter:grayscale(1);cursor:not-allowed;}',
-      'body.admin-readonly a.admin-locked-link{opacity:.5;filter:grayscale(1);cursor:not-allowed;}'
+      'body.admin-readonly a.admin-locked-link,body.admin-readonly .cat-item{opacity:.5;filter:grayscale(1);cursor:not-allowed;}'
     ].join('');
     document.head.appendChild(style);
   }
@@ -300,7 +300,6 @@
     var now = Date.now();
     if (now - lastPromptAt < 1200) return; // 节流，避免连续提示
     lastPromptAt = now;
-    showToast('请先登录管理员账号，才能进行新建、编辑等操作');
     openModal();
   }
 
@@ -447,7 +446,6 @@
     syncUI();
     applyAuthState();
     emitChange();
-    showToast('管理员验证通过，已登录');
   }
 
   function init() {
@@ -482,7 +480,6 @@
       if (getSession()) {
         if (window.confirm('确定要退出管理员登录吗？')) {
           logout();
-          showToast('已退出管理员登录');
         }
       } else {
         openModal();
@@ -497,10 +494,7 @@
   // 对外提供轻量接口，方便其他页面脚本按登录状态控制功能
   window.AdminAuth = {
     isLoggedIn: function () { return !!getSession(); },
-    logout: function () {
-      logout();
-      showToast('已退出管理员登录');
-    },
+    logout: logout,
     refresh: syncUI
   };
 

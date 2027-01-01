@@ -627,7 +627,6 @@
       <a href="index.html" class="text-lg md:text-xl serif text-gold hover:opacity-80 transition">
         <i class="fas fa-archway mr-2"></i>归乡 · 后台
       </a>
-      <span class="hidden sm:inline text-xs text-gray-600 border border-gray-800 rounded-full px-2 py-0.5">法律声明编辑</span>
     </div>
     <nav class="hidden md:flex items-center space-x-5 text-sm text-gray-400">
       <a href="index.html" class="hover:text-white transition">档案库</a>
@@ -1073,7 +1072,7 @@
 
         <!-- 04 条款内容 -->
         <section class="form-card">
-          <h2 class="form-card-title"><span class="num">04</span><i class="fas fa-file-contract"></i>条款内容（01–12）</h2>
+          <h2 class="form-card-title"><span class="num">04</span><i class="fas fa-file-contract"></i>条款内容</h2>
           <div class="sub-head">
             <h3 id="clause-count"><i class="fas fa-layer-group"></i> 共 ${d.clauses.length} 条</h3>
           </div>
@@ -1414,7 +1413,7 @@
                 <label class="mini-label">标签文案</label>
                 <input class="form-input" data-bind="${base}.${i}.text" value="${escAttr(item.text || '')}">
               </div>
-              <div class="row-field" style="flex:0 0 auto; display:flex; align-items:flex-end;">
+              <div class="row-field" style="flex:0 0 auto; display:flex; align-items:center; padding-top:1rem;">
                 <span class="tag-preview ${escAttr(item.color || 'green')}">
                   <i class="${escAttr(item.icon || 'fas fa-tag')}"></i>${escHtml(item.text || '标签')}
                 </span>

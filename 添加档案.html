@@ -286,6 +286,9 @@
       border: 1px solid #2a2a2a;
       background: #1a1c1e;
       overflow: hidden;
+      /* 建立独立层叠上下文，将 Leaflet 内部高 z-index（400~700）限制在地图内，避免盖住 sticky 导航栏 */
+      position: relative;
+      z-index: 0;
     }
 
     .leaflet-popup-content-wrapper {
@@ -546,7 +549,6 @@
       <a href="index.html" class="text-lg md:text-xl serif text-gold hover:opacity-80 transition">
         <i class="fas fa-archway mr-2"></i>归乡 · 后台
       </a>
-      <span class="hidden sm:inline text-xs text-gray-600 border border-gray-800 rounded-full px-2 py-0.5">新建文物档案</span>
     </div>
     <nav class="hidden md:flex items-center space-x-5 text-sm text-gray-400">
       <a href="#.html" class="text-gold font-semibold border-b border-gold pb-1">档案库</a>
